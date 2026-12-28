@@ -96,11 +96,11 @@ export function Sidebar({
             className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all whitespace-nowrap cursor-pointer ${
               active
                 ? 'nx-btn-primary font-semibold shadow-sm'
-                : 'nx-text-secondary hover:bg-[#D8B4FE]/15 hover:nx-text-primary'
+                : 'nx-text-secondary hover:bg-[#26272B]/55 hover:nx-text-primary'
             }`}
           >
             <Icon
-              className={`w-[18px] h-[18px] shrink-0 ${active ? 'text-[#29213B]' : 'nx-text-pink'}`}
+              className={`w-[18px] h-[18px] shrink-0 ${active ? 'text-[#0E0F10]' : 'nx-text-secondary'}`}
               aria-hidden="true"
             />
             <span className="truncate">{item.label}</span>
@@ -157,20 +157,20 @@ export function Sidebar({
             onNavigate('tools', 'stats');
             onCloseMobile();
           }}
-          className="w-full text-left p-3.5 rounded-xl nx-surface hover:border-[#F4A7D3]/50 transition-colors cursor-pointer"
+          className="w-full text-left p-3.5 rounded-xl nx-surface hover:border-[#10B981]/50 transition-colors cursor-pointer"
         >
           <div className="flex items-center justify-between text-xs mb-2">
             <span className="font-medium nx-text-secondary flex items-center gap-1.5">
-              <Code2 className="w-3.5 h-3.5 nx-text-pink" aria-hidden="true" />
+              <Code2 className="w-3.5 h-3.5 nx-text-accent" aria-hidden="true" />
               Overall Progress
             </span>
             <span className="font-mono tabular-nums font-semibold nx-text-primary">
               {overallPercent}%
             </span>
           </div>
-          <div className="h-1.5 rounded-full bg-[#D8B4FE]/20 overflow-hidden">
+          <div className="h-1.5 rounded-full bg-[#26272B] overflow-hidden">
             <div
-              className="h-full rounded-full bg-gradient-to-r from-[#F4A7D3] via-[#D8B4FE] to-[#B8D8F8] transition-all duration-300"
+              className="h-full rounded-full bg-[#10B981] transition-all duration-300"
               style={{ width: `${overallPercent}%` }}
             />
           </div>

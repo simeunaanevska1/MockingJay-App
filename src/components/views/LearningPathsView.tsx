@@ -72,7 +72,7 @@ export function LearningPathsView({
             return (
               <div
                 key={path.id}
-                className="nx-surface rounded-2xl overflow-hidden flex flex-col hover:border-[#F4A7D3]/55 transition-all"
+                className="nx-surface rounded-2xl overflow-hidden flex flex-col hover:border-[#10B981]/55 transition-all"
               >
                 <div className="relative h-48 w-full">
                   <MediaBanner
@@ -82,20 +82,20 @@ export function LearningPathsView({
                     accentHex={path.accentHex}
                     className="h-full w-full"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#29213B] via-[#29213B]/35 to-transparent" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#17181B] via-[#17181B]/35 to-transparent" />
                   <div className="absolute bottom-4 left-5 right-5 flex items-end justify-between gap-4">
                     <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-xl bg-[#29213B]/85 border border-[#FFF0F7]/15 flex items-center justify-center">
+                      <div className="w-10 h-10 rounded-xl bg-[#0E0F10]/85 border border-[#26272B] flex items-center justify-center">
                         <PathIcon pathId={path.id} className="w-5 h-5" style={{ color: path.accentHex }} />
                       </div>
                       <div>
-                        <h2 className="text-xl font-bold text-[#FFF0F7]">{path.title}</h2>
-                        <p className="text-xs text-[#D8B4FE] tabular-nums">
+                        <h2 className="text-xl font-bold text-[#F4F4F5]">{path.title}</h2>
+                        <p className="text-xs text-[#A1A1AA] tabular-nums">
                           {stats.totalModules} modules · {stats.totalLessons} lessons
                         </p>
                       </div>
                     </div>
-                    <span className="text-lg font-mono font-bold text-[#FFF0F7] tabular-nums">
+                    <span className="text-lg font-mono font-bold text-[#F4F4F5] tabular-nums">
                       {stats.percent}%
                     </span>
                   </div>
@@ -105,7 +105,7 @@ export function LearningPathsView({
                   <p className="text-sm nx-text-secondary leading-relaxed">{path.description}</p>
 
                   <div className="space-y-2">
-                    <div className="h-2 rounded-full bg-[#D8B4FE]/20 overflow-hidden">
+                    <div className="h-2 rounded-full bg-[#26272B] overflow-hidden">
                       <div
                         className="h-full rounded-full transition-all duration-300"
                         style={{ width: `${stats.percent}%`, backgroundColor: path.accentHex }}
@@ -140,7 +140,7 @@ export function LearningPathsView({
                     <button
                       type="button"
                       onClick={() => onOpenPath(path.id)}
-                      className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-[#29213B] hover:brightness-105 transition-all cursor-pointer"
+                      className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-[#0E0F10] hover:brightness-105 transition-all cursor-pointer"
                       style={{
                         backgroundColor: path.accentHex,
                       }}

@@ -5,50 +5,50 @@
   --font-display: "Plus Jakarta Sans", system-ui, sans-serif;
   --font-sans: "DM Sans", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
-  --color-nx-pink: #F4A7D3;
-  --color-nx-lavender: #D8B4FE;
-  --color-nx-violet: #B9A7F8;
-  --color-nx-blue: #B8D8F8;
-  --color-nx-blush: #FFF0F7;
-  --color-nx-plum: #29213B;
+  --color-nx-obsidian: #0E0F10;
+  --color-nx-carbon: #17181B;
+  --color-nx-graphite: #26272B;
+  --color-nx-emerald: #10B981;
+  --color-nx-offwhite: #F4F4F5;
+  --color-nx-neutral: #A1A1AA;
 }
 
 :root {
-  --nx-bg: #FFF0F7;
-  --nx-bg-glow: rgba(216, 180, 254, 0.28);
-  --nx-bg-glow-2: rgba(184, 216, 248, 0.28);
-  --nx-sidebar: #FAE3F0;
+  --nx-bg: #F4F4F5;
+  --nx-bg-glow: rgba(16, 185, 129, 0.08);
+  --nx-bg-glow-2: rgba(16, 185, 129, 0.05);
+  --nx-sidebar: #FFFFFF;
   --nx-surface: #FFFFFF;
-  --nx-surface-elevated: #FFF5FA;
-  --nx-surface-hover: #F5E5F4;
-  --nx-border: rgba(41, 33, 59, 0.12);
-  --nx-border-strong: rgba(185, 167, 248, 0.72);
-  --nx-text: #29213B;
-  --nx-text-secondary: #52436E;
-  --nx-text-muted: #6F5F8E;
+  --nx-surface-elevated: #F4F4F5;
+  --nx-surface-hover: #EAECEF;
+  --nx-border: #E4E4E7;
+  --nx-border-strong: rgba(16, 185, 129, 0.65);
+  --nx-text: #0E0F10;
+  --nx-text-secondary: #52525B;
+  --nx-text-muted: #71717A;
   --nx-input: #FFFFFF;
-  --nx-accent-text: #6E4CB5;
-  --nx-accent-pink-text: #B24486;
-  --nx-accent-blue-text: #2B6EA3;
+  --nx-accent-text: #047857;
+  --nx-accent-emerald-text: #059669;
+  --nx-accent-secondary-text: #0E7490;
 }
 
 .dark {
-  --nx-bg: #1B152A;
-  --nx-bg-glow: rgba(244, 167, 211, 0.14);
-  --nx-bg-glow-2: rgba(184, 216, 248, 0.09);
-  --nx-sidebar: #211A33;
-  --nx-surface: #29213B;
-  --nx-surface-elevated: #33294A;
-  --nx-surface-hover: #3B2F56;
-  --nx-border: rgba(216, 180, 254, 0.18);
-  --nx-border-strong: rgba(244, 167, 211, 0.52);
-  --nx-text: #FFF0F7;
-  --nx-text-secondary: #D8B4FE;
-  --nx-text-muted: #B8A9D4;
-  --nx-input: #1E1730;
-  --nx-accent-text: #D8B4FE;
-  --nx-accent-pink-text: #F4A7D3;
-  --nx-accent-blue-text: #B8D8F8;
+  --nx-bg: #0E0F10;
+  --nx-bg-glow: rgba(16, 185, 129, 0.07);
+  --nx-bg-glow-2: rgba(16, 185, 129, 0.04);
+  --nx-sidebar: #111214;
+  --nx-surface: #17181B;
+  --nx-surface-elevated: #1E2024;
+  --nx-surface-hover: #23252A;
+  --nx-border: #26272B;
+  --nx-border-strong: rgba(16, 185, 129, 0.55);
+  --nx-text: #F4F4F5;
+  --nx-text-secondary: #A1A1AA;
+  --nx-text-muted: #8A8A94;
+  --nx-input: #0E0F10;
+  --nx-accent-text: #10B981;
+  --nx-accent-emerald-text: #34D399;
+  --nx-accent-secondary-text: #38BDF8;
 }
 
 @layer base {
@@ -65,8 +65,8 @@
     min-height: 100vh;
     background-color: var(--nx-bg);
     background-image:
-      radial-gradient(ellipse 65% 45% at 72% 0%, var(--nx-bg-glow), transparent 70%),
-      radial-gradient(ellipse 45% 40% at 8% 92%, var(--nx-bg-glow-2), transparent 70%);
+      radial-gradient(ellipse 60% 40% at 75% 0%, var(--nx-bg-glow), transparent 70%),
+      radial-gradient(ellipse 45% 35% at 10% 95%, var(--nx-bg-glow-2), transparent 70%);
     background-attachment: fixed;
     color: var(--nx-text);
     transition: background-color 200ms cubic-bezier(0.16, 1, 0.3, 1), color 200ms cubic-bezier(0.16, 1, 0.3, 1);
@@ -82,11 +82,11 @@
   }
 
   button, a, input, textarea, select {
-    outline-color: #B9A7F8;
+    outline-color: #10B981;
   }
 
   :focus-visible {
-    outline: 2px solid #F4A7D3;
+    outline: 2px solid #10B981;
     outline-offset: 2px;
   }
 }
@@ -119,7 +119,7 @@
 .nx-input:focus {
   border-color: var(--nx-border-strong);
   outline: none;
-  box-shadow: 0 0 0 3px rgba(216, 180, 254, 0.22);
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.16);
 }
 
 .nx-divider {
@@ -142,21 +142,21 @@
   color: var(--nx-accent-text);
 }
 
-.nx-text-pink {
-  color: var(--nx-accent-pink-text);
+.nx-text-emerald {
+  color: var(--nx-accent-emerald-text);
 }
 
-.nx-text-blue {
-  color: var(--nx-accent-blue-text);
+.nx-text-info {
+  color: var(--nx-accent-secondary-text);
 }
 
 .nx-btn-primary {
-  background: linear-gradient(135deg, #F4A7D3 0%, #D8B4FE 55%, #B9A7F8 100%);
-  color: #29213B;
+  background-color: #10B981;
+  color: #0E0F10;
 }
 
 .nx-btn-primary:hover {
-  filter: brightness(1.04);
+  background-color: #34D399;
 }
 
 .nx-hover:hover {
@@ -189,12 +189,12 @@
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(185, 167, 248, 0.35);
+  background: #26272B;
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(244, 167, 211, 0.55);
+  background: #10B981;
 }
 
 @media (prefers-reduced-motion: reduce) {

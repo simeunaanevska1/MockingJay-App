@@ -194,8 +194,8 @@ export function NotesView({ notes, pathModules, onSaveNote, onDeleteNote, onOpen
                   onClick={() => setActiveNoteId(note.id)}
                   className={`w-full text-left p-4 rounded-2xl transition-all cursor-pointer ${
                     selected
-                      ? 'bg-[#D8B4FE]/18 border border-[#F4A7D3]/70'
-                      : 'nx-surface hover:border-[#F4A7D3]/45'
+                      ? 'bg-[#10B981]/12 border border-[#10B981]/60'
+                      : 'nx-surface hover:border-[#10B981]/45'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2 text-xs nx-text-muted mb-1">
@@ -252,13 +252,13 @@ export function NotesView({ notes, pathModules, onSaveNote, onDeleteNote, onOpen
               {/* Linked Path / Module / Lesson */}
               {getLinkedLabel(activeNote) && (
                 <div className="flex flex-wrap items-center gap-2 text-xs nx-text-secondary border-y nx-divider py-3">
-                  <Link2 className="w-3.5 h-3.5 nx-text-blue" aria-hidden="true" />
+                  <Link2 className="w-3.5 h-3.5 nx-text-info" aria-hidden="true" />
                   <span>Linked to:</span>
                   {activeNote.linkedLessonId ? (
                     <button
                       type="button"
                       onClick={() => onOpenLesson(activeNote.linkedLessonId!)}
-                      className="nx-text-blue hover:underline font-medium cursor-pointer"
+                      className="nx-text-info hover:underline font-medium cursor-pointer"
                     >
                       {getLinkedLabel(activeNote)}
                     </button>
@@ -273,19 +273,19 @@ export function NotesView({ notes, pathModules, onSaveNote, onDeleteNote, onOpen
               </div>
 
               {activeNote.codeSnippet && (
-                <div className="rounded-xl overflow-hidden border border-[#D8B4FE]/25 bg-[#1E1730]">
-                  <div className="flex items-center justify-between px-4 py-2 border-b border-[#D8B4FE]/18 text-xs text-[#D8B4FE]">
+                <div className="rounded-xl overflow-hidden border border-[#26272B] bg-[#0E0F10]">
+                  <div className="flex items-center justify-between px-4 py-2 border-b border-[#26272B] text-xs text-[#A1A1AA]">
                     <span>{activeNote.codeSnippet.language}</span>
                     <button
                       type="button"
                       onClick={() => handleCopy(activeNote.id, activeNote.codeSnippet!.code)}
-                      className="inline-flex items-center gap-1 hover:text-[#FFF0F7] cursor-pointer"
+                      className="inline-flex items-center gap-1 hover:text-[#F4F4F5] cursor-pointer"
                     >
                       <Copy className="w-3.5 h-3.5" aria-hidden="true" />
                       <span>{copiedId === activeNote.id ? 'Copied' : 'Copy'}</span>
                     </button>
                   </div>
-                  <pre className="p-4 text-xs sm:text-sm font-mono text-[#FFF0F7] overflow-x-auto leading-relaxed">
+                  <pre className="p-4 text-xs sm:text-sm font-mono text-[#F4F4F5] overflow-x-auto leading-relaxed">
                     <code>{activeNote.codeSnippet.code}</code>
                   </pre>
                 </div>
@@ -301,7 +301,7 @@ export function NotesView({ notes, pathModules, onSaveNote, onDeleteNote, onOpen
                         href={lk.url}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex items-center gap-1.5 text-sm nx-text-blue hover:underline mr-5"
+                        className="inline-flex items-center gap-1.5 text-sm nx-text-info hover:underline mr-5"
                       >
                         <span>{lk.label}</span>
                         <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />

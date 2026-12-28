@@ -59,7 +59,7 @@ export function AboutView({ profile, projects, goals, onSaveProfile }: AboutView
           <button
             type="button"
             onClick={startEdit}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl nx-surface hover:border-[#F4A7D3]/55 text-sm font-medium nx-text-primary cursor-pointer whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl nx-surface hover:border-[#10B981]/55 text-sm font-medium nx-text-primary cursor-pointer whitespace-nowrap shrink-0"
           >
             <Pencil className="w-4 h-4" aria-hidden="true" />
             <span>Edit Profile</span>
@@ -186,7 +186,7 @@ export function AboutView({ profile, projects, goals, onSaveProfile }: AboutView
         <>
           {/* Hero Profile Card */}
           <section className="nx-surface rounded-2xl p-6 sm:p-8 flex flex-col md:flex-row gap-7 items-start">
-            <div className="w-28 h-28 sm:w-36 sm:h-36 rounded-2xl overflow-hidden border border-[#F4A7D3]/45 shrink-0 bg-[#29213B]">
+            <div className="w-28 h-28 sm:w-36 sm:h-36 rounded-2xl overflow-hidden border border-[#26272B] shrink-0 bg-[#17181B]">
               <img
                 src={profile.avatarUrl}
                 alt={profile.name}
@@ -198,7 +198,7 @@ export function AboutView({ profile, projects, goals, onSaveProfile }: AboutView
             <div className="space-y-3 flex-1 min-w-0">
               <div>
                 <h2 className="text-2xl sm:text-3xl font-bold nx-text-primary">{profile.name}</h2>
-                <p className="text-sm sm:text-base nx-text-pink font-medium mt-0.5">
+                <p className="text-sm sm:text-base nx-text-accent font-medium mt-0.5">
                   {profile.headline}
                 </p>
               </div>
@@ -222,7 +222,7 @@ export function AboutView({ profile, projects, goals, onSaveProfile }: AboutView
                     href={lk.url}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1.5 text-sm font-medium nx-text-blue hover:underline"
+                    className="inline-flex items-center gap-1.5 text-sm font-medium nx-text-info hover:underline"
                   >
                     <span>{lk.label}</span>
                     <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />

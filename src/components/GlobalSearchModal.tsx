@@ -267,7 +267,7 @@ export function GlobalSearchModal({
                     onClick={item.onOpen}
                     className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left nx-hover transition-colors cursor-pointer"
                   >
-                    <div className="w-9 h-9 rounded-lg bg-[#D8B4FE]/18 flex items-center justify-center nx-text-accent shrink-0">
+                    <div className="w-9 h-9 rounded-lg bg-[#10B981]/14 flex items-center justify-center nx-text-accent shrink-0">
                       <Icon className="w-4 h-4" aria-hidden="true" />
                     </div>
                     <div className="flex-1 min-w-0">

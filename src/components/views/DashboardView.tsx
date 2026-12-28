@@ -70,19 +70,26 @@ export function DashboardView({
         </div>
       </div>
 
-      {/* Welcome Banner (Single Focal Anchor) */}
-      <section className="relative overflow-hidden rounded-2xl nx-surface p-6 sm:p-8 bg-gradient-to-br from-[#352750] via-[#29213B] to-[#211A33]">
-        <div className="absolute -right-24 -top-24 w-72 h-72 rounded-full bg-[#F4A7D3]/18 blur-3xl pointer-events-none" />
-        <div className="absolute left-1/3 -bottom-24 w-64 h-64 rounded-full bg-[#B8D8F8]/14 blur-3xl pointer-events-none" />
-        <div className="relative flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-          <div className="space-y-2 max-w-2xl">
-            <h2 className="text-2xl sm:text-[28px] font-bold text-[#FFF0F7] tracking-tight">
-              Welcome back, {state.profile.name}!
-            </h2>
-            <p className="text-sm sm:text-base text-[#D8B4FE]">
+      {/* Inspirational Quote Banner (Single Focal Anchor) */}
+      <section className="relative overflow-hidden rounded-2xl border border-[#26272B] bg-[#0E0F10] min-h-[210px] flex items-center">
+        <img
+          src="/src/assets/images/hero_quote_banner_1798479258607.jpg"
+          alt="Emerald aurora over a calm night forest lake"
+          className="absolute inset-0 w-full h-full object-cover object-center"
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#0E0F10]/92 via-[#0E0F10]/72 to-[#0E0F10]/25" />
+        <div className="relative w-full p-6 sm:p-9 lg:p-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div className="space-y-3 max-w-2xl">
+            <blockquote
+              className="text-xl sm:text-2xl lg:text-[26px] font-semibold text-[#F4F4F5] tracking-tight leading-snug"
+              style={{ fontFamily: 'var(--font-display)' }}
+            >
+              &ldquo;Small, consistent steps every day quietly build extraordinary skill.&rdquo;
+            </blockquote>
+            <p className="text-sm text-[#A1A1AA]">
               {lastLesson
-                ? `Pick up where you left off in ${lastLesson.path.shortTitle}: ${lastLesson.lesson.title}.`
-                : 'Choose a structured roadmap below to start learning and tracking your progress.'}
+                ? `Continue in ${lastLesson.path.shortTitle}: ${lastLesson.lesson.title}`
+                : 'Choose a learning path below and build something meaningful today.'}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-3 shrink-0">
@@ -98,7 +105,7 @@ export function DashboardView({
               <button
                 type="button"
                 onClick={() => onOpenLesson(lastLesson.lesson.id)}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#FFF0F7]/12 hover:bg-[#FFF0F7]/20 border border-[#D8B4FE]/30 text-[#FFF0F7] text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#17181B]/85 hover:bg-[#26272B] border border-[#26272B] text-[#F4F4F5] text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <Play className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Continue lesson</span>
@@ -117,7 +124,7 @@ export function DashboardView({
               {state.settings.streakDays} days
             </p>
           </div>
-          <div className="w-10 h-10 rounded-xl bg-[#F4A7D3]/20 flex items-center justify-center nx-text-pink shrink-0">
+          <div className="w-10 h-10 rounded-xl bg-[#10B981]/14 flex items-center justify-center nx-text-accent shrink-0">
             <Flame className="w-5 h-5" aria-hidden="true" />
           </div>
         </div>
@@ -134,15 +141,15 @@ export function DashboardView({
               type="button"
               onClick={() => onLogStudyMinutes(15)}
               title="Log 15 minutes of study"
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#B8D8F8]/22 hover:bg-[#B8D8F8]/32 text-xs font-semibold nx-text-blue transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#10B981]/14 hover:bg-[#10B981]/24 text-xs font-semibold nx-text-accent transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" aria-hidden="true" />
               <span>15m</span>
             </button>
           </div>
-          <div className="h-1.5 rounded-full bg-[#D8B4FE]/20 overflow-hidden">
+          <div className="h-1.5 rounded-full bg-[#26272B]/60 overflow-hidden">
             <div
-              className="h-full rounded-full bg-[#B8D8F8] transition-all duration-300"
+              className="h-full rounded-full bg-[#10B981] transition-all duration-300"
               style={{ width: `${dailyPct}%` }}
             />
           </div>
@@ -151,7 +158,7 @@ export function DashboardView({
         <button
           type="button"
           onClick={() => onNavigate('tools', 'stats')}
-          className="nx-surface rounded-2xl p-5 flex items-center justify-between gap-4 text-left hover:border-[#F4A7D3]/55 transition-colors cursor-pointer"
+          className="nx-surface rounded-2xl p-5 flex items-center justify-between gap-4 text-left hover:border-[#10B981]/50 transition-colors cursor-pointer"
         >
           <div className="space-y-1">
             <p className="text-xs font-medium nx-text-muted">Completed Lessons</p>
@@ -159,7 +166,7 @@ export function DashboardView({
               {globalProgress.completedLessons}/{globalProgress.totalLessons}
             </p>
           </div>
-          <div className="w-10 h-10 rounded-xl bg-[#F4A7D3]/20 flex items-center justify-center nx-text-pink shrink-0">
+          <div className="w-10 h-10 rounded-xl bg-[#10B981]/14 flex items-center justify-center nx-text-accent shrink-0">
             <CheckCircle2 className="w-5 h-5" aria-hidden="true" />
           </div>
         </button>
@@ -167,7 +174,7 @@ export function DashboardView({
         <button
           type="button"
           onClick={() => onNavigate('notes')}
-          className="nx-surface rounded-2xl p-5 flex items-center justify-between gap-4 text-left hover:border-[#F4A7D3]/55 transition-colors cursor-pointer"
+          className="nx-surface rounded-2xl p-5 flex items-center justify-between gap-4 text-left hover:border-[#10B981]/50 transition-colors cursor-pointer"
         >
           <div className="space-y-1">
             <p className="text-xs font-medium nx-text-muted">Knowledge Base</p>
@@ -175,7 +182,7 @@ export function DashboardView({
               {state.notes.length} notes · {state.projects.length} labs
             </p>
           </div>
-          <div className="w-10 h-10 rounded-xl bg-[#F4A7D3]/20 flex items-center justify-center nx-text-pink shrink-0">
+          <div className="w-10 h-10 rounded-xl bg-[#10B981]/14 flex items-center justify-center nx-text-accent shrink-0">
             <NotebookPen className="w-5 h-5" aria-hidden="true" />
           </div>
         </button>
@@ -188,7 +195,7 @@ export function DashboardView({
           <button
             type="button"
             onClick={() => onNavigate('paths')}
-            className="text-sm font-medium nx-text-pink hover:opacity-80 transition-opacity whitespace-nowrap shrink-0 cursor-pointer"
+            className="text-sm font-medium nx-text-accent hover:opacity-80 transition-opacity whitespace-nowrap shrink-0 cursor-pointer"
           >
             View all paths
           </button>
@@ -202,7 +209,7 @@ export function DashboardView({
                 key={path.id}
                 type="button"
                 onClick={() => onOpenPath(path.id)}
-                className="group text-left nx-surface rounded-2xl overflow-hidden hover:border-[#F4A7D3]/55 transition-all duration-200 cursor-pointer flex flex-col"
+                className="group text-left nx-surface rounded-2xl overflow-hidden hover:border-[#10B981]/55 transition-all duration-200 cursor-pointer flex flex-col"
               >
                 <div className="relative h-40 w-full">
                   <MediaBanner
@@ -213,8 +220,8 @@ export function DashboardView({
                     className="h-full w-full"
                     imgClassName="group-hover:scale-[1.03] transition-transform duration-300"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#29213B] via-[#29213B]/35 to-transparent" />
-                  <div className="absolute top-3.5 left-4 w-9 h-9 rounded-xl bg-[#29213B]/85 backdrop-blur-sm border border-[#FFF0F7]/15 flex items-center justify-center">
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#17181B] via-[#17181B]/35 to-transparent" />
+                  <div className="absolute top-3.5 left-4 w-9 h-9 rounded-xl bg-[#0E0F10]/85 backdrop-blur-sm border border-[#26272B] flex items-center justify-center">
                     <PathIcon pathId={path.id} className="w-5 h-5" style={{ color: path.accentHex }} />
                   </div>
                 </div>
@@ -233,7 +240,7 @@ export function DashboardView({
                     </p>
                   </div>
 
-                  <div className="h-2 rounded-full bg-[#D8B4FE]/20 overflow-hidden w-full">
+                  <div className="h-2 rounded-full bg-[#26272B] overflow-hidden w-full">
                     <div
                       className="h-full rounded-full transition-all duration-300"
                       style={{
@@ -258,7 +265,7 @@ export function DashboardView({
             <button
               type="button"
               onClick={() => onNavigate('notes')}
-              className="text-xs font-medium nx-text-pink hover:opacity-80 cursor-pointer whitespace-nowrap"
+              className="text-xs font-medium nx-text-accent hover:opacity-80 cursor-pointer whitespace-nowrap"
             >
               Open notes
             </button>
@@ -284,7 +291,7 @@ export function DashboardView({
                   className="w-full py-3 flex items-center justify-between gap-3 text-left hover:opacity-90 transition-opacity cursor-pointer"
                 >
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-9 h-9 rounded-lg bg-[#F4A7D3]/20 flex items-center justify-center nx-text-pink shrink-0">
+                    <div className="w-9 h-9 rounded-lg bg-[#10B981]/14 flex items-center justify-center nx-text-accent shrink-0">
                       {item.kind === 'lesson' ? (
                         <Play className="w-4 h-4" aria-hidden="true" />
                       ) : item.kind === 'note' ? (
@@ -316,7 +323,7 @@ export function DashboardView({
               <button
                 type="button"
                 onClick={() => onNavigate('resources')}
-                className="text-xs font-medium nx-text-pink hover:opacity-80 cursor-pointer whitespace-nowrap"
+                className="text-xs font-medium nx-text-accent hover:opacity-80 cursor-pointer whitespace-nowrap"
               >
                 Browse library
               </button>
@@ -346,13 +353,13 @@ export function DashboardView({
           <div className="pt-2 border-t nx-divider space-y-3">
             <div className="flex items-center justify-between gap-3">
               <h3 className="text-sm font-semibold nx-text-primary flex items-center gap-2">
-                <Target className="w-4 h-4 nx-text-pink" aria-hidden="true" />
+                <Target className="w-4 h-4 nx-text-accent" aria-hidden="true" />
                 Active study goals
               </h3>
               <button
                 type="button"
                 onClick={() => onNavigate('tools', 'goals')}
-                className="text-xs font-medium nx-text-pink hover:opacity-80 cursor-pointer whitespace-nowrap"
+                className="text-xs font-medium nx-text-accent hover:opacity-80 cursor-pointer whitespace-nowrap"
               >
                 Manage goals
               </button>
@@ -371,9 +378,9 @@ export function DashboardView({
                         {goal.progressPercent}%
                       </span>
                     </div>
-                    <div className="h-1.5 rounded-full bg-[#D8B4FE]/20 overflow-hidden">
+                    <div className="h-1.5 rounded-full bg-[#26272B] overflow-hidden">
                       <div
-                        className="h-full rounded-full bg-[#B8D8F8]"
+                        className="h-full rounded-full bg-[#10B981]"
                         style={{ width: `${goal.progressPercent}%` }}
                       />
                     </div>
