@@ -1,0 +1,587 @@
+import { useEffect, useMemo, useState } from 'react';
+import { Sidebar } from './components/Sidebar';
+import { TopBar } from './components/TopBar';
+import { GlobalSearchModal } from './components/GlobalSearchModal';
+import { DashboardView } from './components/views/DashboardView';
+import { LearningPathsView } from './components/views/LearningPathsView';
+import { RoadmapView } from './components/views/RoadmapView';
+import { LessonView } from './components/views/LessonView';
+import { NotesView } from './components/views/NotesView';
+import { ResourcesView } from './components/views/ResourcesView';
+import { ProjectsView } from './components/views/ProjectsView';
+import { BookmarksView } from './components/views/BookmarksView';
+import { ToolsView } from './components/views/ToolsView';
+import { AboutView } from './components/views/AboutView';
+import { SettingsView } from './components/views/SettingsView';
+import { SEED_STATE } from './data/seedData';
+import { clearNexoraState, loadNexoraState, saveNexoraState } from './services/storage';
+import {
+  findLessonContext,
+  generateId,
+  getGlobalProgress,
+  getPathById,
+} from './utils/progress';
+import type {
+  BookmarkItem,
+  CommandSnippet,
+  FlashcardItem,
+  GlossaryTerm,
+  JournalEntry,
+  LearningPath,
+  Lesson,
+  LessonUserState,
+  Module,
+  NexoraState,
+  NoteCategory,
+  NoteItem,
+  PathId,
+  ProjectItem,
+  ResourceItem,
+  StudyGoal,
+  ToolsTab,
+  UserProfile,
+  ViewRoute,
+} from './types/nexora';
+
+export default function App() {
+  const [state, setState] = useState<NexoraState>(() => loadNexoraState(SEED_STATE));
+  const [activeView, setActiveView] = useState<ViewRoute>('dashboard');
+  const [activeToolsTab, setActiveToolsTab] = useState<ToolsTab>('stats');
+  const [selectedPathId, setSelectedPathId] = useState<PathId>('cybersecurity');
+  const [selectedLessonId, setSelectedLessonId] = useState<string>('cyb-net-3');
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+
+  // Persist state locally whenever it changes
+  useEffect(() => {
+    saveNexoraState(state);
+  }, [state]);
+
+  // Sync Tailwind v4 dark class with theme setting
+  useEffect(() => {
+    const root = document.documentElement;
+    if (state.settings.theme === 'dark') root.classList.add('dark');
+    else root.classList.remove('dark');
+  }, [state.settings.theme]);
+
+  // Global keyboard shortcut (Ctrl/Cmd + K) for search
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setSearchOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
+  const globalProgress = useMemo(
+    () => getGlobalProgress(state.lessonProgress, state.pathModules),
+    [state.lessonProgress, state.pathModules]
+  );
+
+  const navigate = (view: ViewRoute, toolsTab?: ToolsTab) => {
+    setActiveView(view);
+    if (toolsTab) setActiveToolsTab(toolsTab);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const openPath = (pathId: PathId) => {
+    setSelectedPathId(pathId);
+    navigate('roadmap');
+  };
+
+  const openLesson = (lessonId: string) => {
+    const ctx = findLessonContext(lessonId, state.pathModules);
+    if (!ctx) return;
+    setSelectedPathId(ctx.path.id);
+    setSelectedLessonId(lessonId);
+    setState((prev) => {
+      const existing = prev.lessonProgress[lessonId] ?? {
+        completed: false,
+        notes: '',
+        whatILearned: '',
+        completedTaskIds: [],
+      };
+      const filteredActivity = prev.recentActivity.filter(
+        (a) => !(a.kind === 'lesson' && a.targetId === lessonId)
+      );
+      return {
+        ...prev,
+        lastVisitedLessonId: lessonId,
+        lessonProgress: {
+          ...prev.lessonProgress,
+          [lessonId]: { ...existing, lastAccessedAt: new Date().toISOString() },
+        },
+        recentActivity: [
+          {
+            id: generateId('act'),
+            kind: 'lesson' as const,
+            targetId: lessonId,
+            title: ctx.lesson.title,
+            subtitle: `${ctx.path.shortTitle} · ${ctx.module.title}`,
+            timestamp: 'Just now',
+          },
+          ...filteredActivity,
+        ].slice(0, 8),
+      };
+    });
+    navigate('lesson');
+  };
+
+  const updateLessonProgress = (lessonId: string, patch: Partial<LessonUserState>) => {
+    setState((prev) => {
+      const existing: LessonUserState = prev.lessonProgress[lessonId] ?? {
+        completed: false,
+        notes: '',
+        whatILearned: '',
+        completedTaskIds: [],
+      };
+      return {
+        ...prev,
+        lessonProgress: {
+          ...prev.lessonProgress,
+          [lessonId]: { ...existing, ...patch },
+        },
+      };
+    });
+  };
+
+  const toggleLessonComplete = (lessonId: string) => {
+    const cur = Boolean(state.lessonProgress[lessonId]?.completed);
+    updateLessonProgress(lessonId, { completed: !cur });
+  };
+
+  const logStudyMinutes = (minutes: number) => {
+    setState((prev) => {
+      const updatedWeekly = prev.settings.weeklyMinutes.map((w, i, arr) =>
+        i === arr.length - 1 ? { ...w, minutes: w.minutes + minutes } : w
+      );
+      return {
+        ...prev,
+        settings: {
+          ...prev.settings,
+          todayMinutesLogged: prev.settings.todayMinutesLogged + minutes,
+          weeklyMinutes: updatedWeekly,
+        },
+      };
+    });
+  };
+
+  const saveNote = (note: NoteItem) => {
+    setState((prev) => {
+      const exists = prev.notes.some((n) => n.id === note.id);
+      const nextNotes = exists
+        ? prev.notes.map((n) => (n.id === note.id ? note : n))
+        : [note, ...prev.notes];
+      return {
+        ...prev,
+        notes: nextNotes,
+        recentActivity: [
+          {
+            id: generateId('act'),
+            kind: 'note' as const,
+            targetId: note.id,
+            title: note.title,
+            subtitle: `Notes · ${note.category}`,
+            timestamp: 'Just now',
+          },
+          ...prev.recentActivity.filter((a) => !(a.kind === 'note' && a.targetId === note.id)),
+        ].slice(0, 8),
+      };
+    });
+  };
+
+  const saveLessonNoteToLibrary = (
+    title: string,
+    content: string,
+    path: LearningPath,
+    module: Module,
+    lesson: Lesson
+  ) => {
+    const categoryMap: Record<PathId, NoteCategory> = {
+      cybersecurity: 'Cybersecurity',
+      cloud: 'Cloud Computing',
+      devops: 'Docker and Kubernetes',
+      programming: 'Programming',
+    };
+    const today = new Date().toISOString().slice(0, 10);
+    saveNote({
+      id: generateId('note'),
+      title: `${title} — Lesson Notes`,
+      category: categoryMap[path.id],
+      description: `Captured from ${path.shortTitle} · ${module.title}`,
+      content,
+      links: lesson.externalTutorials.slice(0, 1).map((l) => ({ label: l.label, url: l.url })),
+      linkedPathId: path.id,
+      linkedModuleId: module.id,
+      linkedLessonId: lesson.id,
+      createdAt: today,
+      updatedAt: today,
+    });
+  };
+
+  const addResource = (res: ResourceItem) => {
+    setState((prev) => ({
+      ...prev,
+      resources: [res, ...prev.resources],
+      recentActivity: [
+        {
+          id: generateId('act'),
+          kind: 'resource' as const,
+          targetId: res.id,
+          title: res.title,
+          subtitle: `${res.type} · ${res.category}`,
+          timestamp: 'Just now',
+        },
+        ...prev.recentActivity,
+      ].slice(0, 8),
+    }));
+  };
+
+  const saveProject = (proj: ProjectItem) => {
+    setState((prev) => {
+      const exists = prev.projects.some((p) => p.id === proj.id);
+      return {
+        ...prev,
+        projects: exists
+          ? prev.projects.map((p) => (p.id === proj.id ? proj : p))
+          : [proj, ...prev.projects],
+      };
+    });
+  };
+
+  const saveBookmark = (bm: BookmarkItem) => {
+    setState((prev) => ({ ...prev, bookmarks: [bm, ...prev.bookmarks] }));
+  };
+
+  const createModule = (pathId: PathId, mod: Module) => {
+    setState((prev) => ({
+      ...prev,
+      pathModules: {
+        ...prev.pathModules,
+        [pathId]: [...(prev.pathModules[pathId] ?? []), mod],
+      },
+    }));
+  };
+
+  const deleteModule = (pathId: PathId, moduleId: string) => {
+    setState((prev) => {
+      const remaining = (prev.pathModules[pathId] ?? [])
+        .filter((m) => m.id !== moduleId)
+        .map((m, idx) => ({ ...m, order: idx + 1 }));
+      return {
+        ...prev,
+        pathModules: {
+          ...prev.pathModules,
+          [pathId]: remaining,
+        },
+      };
+    });
+  };
+
+  const addLesson = (pathId: PathId, moduleId: string, lesson: Lesson) => {
+    setState((prev) => ({
+      ...prev,
+      pathModules: {
+        ...prev.pathModules,
+        [pathId]: (prev.pathModules[pathId] ?? []).map((m) =>
+          m.id === moduleId ? { ...m, lessons: [...m.lessons, lesson] } : m
+        ),
+      },
+    }));
+  };
+
+  const deleteLesson = (pathId: PathId, moduleId: string, lessonId: string) => {
+    setState((prev) => ({
+      ...prev,
+      pathModules: {
+        ...prev.pathModules,
+        [pathId]: (prev.pathModules[pathId] ?? []).map((m) =>
+          m.id === moduleId
+            ? { ...m, lessons: m.lessons.filter((l) => l.id !== lessonId) }
+            : m
+        ),
+      },
+    }));
+  };
+
+  const activePath = getPathById(selectedPathId);
+  const activeLessonCtx = findLessonContext(selectedLessonId, state.pathModules);
+
+  return (
+    <div className="min-h-screen flex">
+      <Sidebar
+        activeView={activeView}
+        activeToolsTab={activeToolsTab}
+        onNavigate={navigate}
+        mobileOpen={mobileMenuOpen}
+        onCloseMobile={() => setMobileMenuOpen(false)}
+        overallPercent={globalProgress.percent}
+      />
+
+      <div className="flex-1 flex flex-col min-w-0 lg:pl-[256px]">
+        <TopBar
+          theme={state.settings.theme}
+          onToggleTheme={() =>
+            setState((prev) => ({
+              ...prev,
+              settings: {
+                ...prev.settings,
+                theme: prev.settings.theme === 'dark' ? 'light' : 'dark',
+              },
+            }))
+          }
+          onOpenSearch={() => setSearchOpen(true)}
+          onOpenMobileMenu={() => setMobileMenuOpen(true)}
+          onNavigate={navigate}
+          avatarUrl={state.profile.avatarUrl}
+          userName={state.profile.name}
+        />
+
+        <main className="flex-1 w-full max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-10 py-8">
+          {activeView === 'dashboard' && (
+            <DashboardView
+              state={state}
+              onOpenPath={openPath}
+              onOpenLesson={openLesson}
+              onNavigate={navigate}
+              onLogStudyMinutes={logStudyMinutes}
+            />
+          )}
+
+          {activeView === 'paths' && (
+            <LearningPathsView
+              pathModules={state.pathModules}
+              lessonProgress={state.lessonProgress}
+              onOpenPath={openPath}
+            />
+          )}
+
+          {activeView === 'roadmap' && activePath && (
+            <RoadmapView
+              path={activePath}
+              modules={state.pathModules[activePath.id] ?? []}
+              lessonProgress={state.lessonProgress}
+              onBack={() => navigate('paths')}
+              onOpenLesson={openLesson}
+              onToggleLessonComplete={toggleLessonComplete}
+              onCreateModule={(mod) => createModule(activePath.id, mod)}
+              onDeleteModule={(moduleId) => deleteModule(activePath.id, moduleId)}
+              onAddLesson={(moduleId, lesson) => addLesson(activePath.id, moduleId, lesson)}
+              onDeleteLesson={(moduleId, lessonId) =>
+                deleteLesson(activePath.id, moduleId, lessonId)
+              }
+            />
+          )}
+
+          {activeView === 'lesson' && activeLessonCtx && (
+            <LessonView
+              lesson={activeLessonCtx.lesson}
+              module={activeLessonCtx.module}
+              path={activeLessonCtx.path}
+              prevLesson={activeLessonCtx.prev}
+              nextLesson={activeLessonCtx.next}
+              progress={state.lessonProgress[activeLessonCtx.lesson.id]}
+              onBackToRoadmap={() => openPath(activeLessonCtx.path.id)}
+              onOpenLesson={openLesson}
+              onUpdateProgress={updateLessonProgress}
+              onSaveToNotesDatabase={saveLessonNoteToLibrary}
+            />
+          )}
+
+          {activeView === 'notes' && (
+            <NotesView
+              notes={state.notes}
+              pathModules={state.pathModules}
+              onSaveNote={saveNote}
+              onDeleteNote={(id) =>
+                setState((prev) => ({
+                  ...prev,
+                  notes: prev.notes.filter((n) => n.id !== id),
+                }))
+              }
+              onOpenLesson={openLesson}
+            />
+          )}
+
+          {activeView === 'resources' && (
+            <ResourcesView
+              resources={state.resources}
+              onAddResource={addResource}
+              onDeleteResource={(id) =>
+                setState((prev) => ({
+                  ...prev,
+                  resources: prev.resources.filter((r) => r.id !== id),
+                }))
+              }
+              onToggleBookmark={(id) =>
+                setState((prev) => ({
+                  ...prev,
+                  resources: prev.resources.map((r) =>
+                    r.id === id ? { ...r, bookmarked: !r.bookmarked } : r
+                  ),
+                }))
+              }
+            />
+          )}
+
+          {activeView === 'projects' && (
+            <ProjectsView
+              projects={state.projects}
+              onSaveProject={saveProject}
+              onDeleteProject={(id) =>
+                setState((prev) => ({
+                  ...prev,
+                  projects: prev.projects.filter((p) => p.id !== id),
+                }))
+              }
+            />
+          )}
+
+          {activeView === 'bookmarks' && (
+            <BookmarksView
+              bookmarks={state.bookmarks}
+              collections={state.collections}
+              onSaveBookmark={saveBookmark}
+              onDeleteBookmark={(id) =>
+                setState((prev) => ({
+                  ...prev,
+                  bookmarks: prev.bookmarks.filter((b) => b.id !== id),
+                }))
+              }
+              onAddCollection={(name) =>
+                setState((prev) => ({
+                  ...prev,
+                  collections: prev.collections.includes(name)
+                    ? prev.collections
+                    : [...prev.collections, name],
+                }))
+              }
+            />
+          )}
+
+          {activeView === 'tools' && (
+            <ToolsView
+              activeTab={activeToolsTab}
+              onChangeTab={setActiveToolsTab}
+              state={state}
+              onAddJournal={(entry: JournalEntry) =>
+                setState((prev) => ({ ...prev, journal: [entry, ...prev.journal] }))
+              }
+              onDeleteJournal={(id) =>
+                setState((prev) => ({
+                  ...prev,
+                  journal: prev.journal.filter((j) => j.id !== id),
+                }))
+              }
+              onAddGlossary={(term: GlossaryTerm) =>
+                setState((prev) => ({ ...prev, glossary: [term, ...prev.glossary] }))
+              }
+              onDeleteGlossary={(id) =>
+                setState((prev) => ({
+                  ...prev,
+                  glossary: prev.glossary.filter((g) => g.id !== id),
+                }))
+              }
+              onAddCommand={(cmd: CommandSnippet) =>
+                setState((prev) => ({ ...prev, commands: [cmd, ...prev.commands] }))
+              }
+              onDeleteCommand={(id) =>
+                setState((prev) => ({
+                  ...prev,
+                  commands: prev.commands.filter((c) => c.id !== id),
+                }))
+              }
+              onAddFlashcard={(card: FlashcardItem) =>
+                setState((prev) => ({ ...prev, flashcards: [...prev.flashcards, card] }))
+              }
+              onToggleFlashcardMastered={(id) =>
+                setState((prev) => ({
+                  ...prev,
+                  flashcards: prev.flashcards.map((f) =>
+                    f.id === id ? { ...f, mastered: !f.mastered } : f
+                  ),
+                }))
+              }
+              onDeleteFlashcard={(id) =>
+                setState((prev) => ({
+                  ...prev,
+                  flashcards: prev.flashcards.filter((f) => f.id !== id),
+                }))
+              }
+              onAddGoal={(goal: StudyGoal) =>
+                setState((prev) => ({ ...prev, goals: [goal, ...prev.goals] }))
+              }
+              onUpdateGoal={(id, patch) =>
+                setState((prev) => ({
+                  ...prev,
+                  goals: prev.goals.map((g) => (g.id === id ? { ...g, ...patch } : g)),
+                }))
+              }
+              onDeleteGoal={(id) =>
+                setState((prev) => ({
+                  ...prev,
+                  goals: prev.goals.filter((g) => g.id !== id),
+                }))
+              }
+            />
+          )}
+
+          {activeView === 'about' && (
+            <AboutView
+              profile={state.profile}
+              projects={state.projects}
+              goals={state.goals}
+              onSaveProfile={(profile: UserProfile) =>
+                setState((prev) => ({ ...prev, profile }))
+              }
+            />
+          )}
+
+          {activeView === 'settings' && (
+            <SettingsView
+              state={state}
+              onUpdateTheme={(theme) =>
+                setState((prev) => ({ ...prev, settings: { ...prev.settings, theme } }))
+              }
+              onUpdateDailyGoal={(dailyGoalMinutes) =>
+                setState((prev) => ({
+                  ...prev,
+                  settings: { ...prev.settings, dailyGoalMinutes },
+                }))
+              }
+              onImportState={(incoming) =>
+                setState({
+                  ...SEED_STATE,
+                  ...incoming,
+                  pathModules: { ...SEED_STATE.pathModules, ...(incoming.pathModules ?? {}) },
+                  settings: { ...SEED_STATE.settings, ...(incoming.settings ?? {}) },
+                  profile: { ...SEED_STATE.profile, ...(incoming.profile ?? {}) },
+                })
+              }
+              onResetState={() => {
+                clearNexoraState();
+                setState(SEED_STATE);
+              }}
+            />
+          )}
+        </main>
+
+        <footer className="px-6 lg:px-10 py-5 border-t nx-divider text-xs nx-text-muted flex flex-col sm:flex-row items-center justify-between gap-2 max-w-[1280px] w-full mx-auto">
+          <span>NEXORA · Personal Learning & Knowledge Hub</span>
+          <span>Local browser workspace · Ready to connect to your backend</span>
+        </footer>
+      </div>
+
+      <GlobalSearchModal
+        open={searchOpen}
+        onClose={() => setSearchOpen(false)}
+        state={state}
+        onSelectLesson={openLesson}
+        onNavigate={navigate}
+      />
+    </div>
+  );
+}

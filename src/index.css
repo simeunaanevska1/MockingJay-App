@@ -1,0 +1,207 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-sans: "DM Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --color-nx-pink: #F4A7D3;
+  --color-nx-lavender: #D8B4FE;
+  --color-nx-violet: #B9A7F8;
+  --color-nx-blue: #B8D8F8;
+  --color-nx-blush: #FFF0F7;
+  --color-nx-plum: #29213B;
+}
+
+:root {
+  --nx-bg: #FFF0F7;
+  --nx-bg-glow: rgba(216, 180, 254, 0.28);
+  --nx-bg-glow-2: rgba(184, 216, 248, 0.28);
+  --nx-sidebar: #FAE3F0;
+  --nx-surface: #FFFFFF;
+  --nx-surface-elevated: #FFF5FA;
+  --nx-surface-hover: #F5E5F4;
+  --nx-border: rgba(41, 33, 59, 0.12);
+  --nx-border-strong: rgba(185, 167, 248, 0.72);
+  --nx-text: #29213B;
+  --nx-text-secondary: #52436E;
+  --nx-text-muted: #6F5F8E;
+  --nx-input: #FFFFFF;
+  --nx-accent-text: #6E4CB5;
+  --nx-accent-pink-text: #B24486;
+  --nx-accent-blue-text: #2B6EA3;
+}
+
+.dark {
+  --nx-bg: #1B152A;
+  --nx-bg-glow: rgba(244, 167, 211, 0.14);
+  --nx-bg-glow-2: rgba(184, 216, 248, 0.09);
+  --nx-sidebar: #211A33;
+  --nx-surface: #29213B;
+  --nx-surface-elevated: #33294A;
+  --nx-surface-hover: #3B2F56;
+  --nx-border: rgba(216, 180, 254, 0.18);
+  --nx-border-strong: rgba(244, 167, 211, 0.52);
+  --nx-text: #FFF0F7;
+  --nx-text-secondary: #D8B4FE;
+  --nx-text-muted: #B8A9D4;
+  --nx-input: #1E1730;
+  --nx-accent-text: #D8B4FE;
+  --nx-accent-pink-text: #F4A7D3;
+  --nx-accent-blue-text: #B8D8F8;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--nx-bg);
+    color: var(--nx-text);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--nx-bg);
+    background-image:
+      radial-gradient(ellipse 65% 45% at 72% 0%, var(--nx-bg-glow), transparent 70%),
+      radial-gradient(ellipse 45% 40% at 8% 92%, var(--nx-bg-glow-2), transparent 70%);
+    background-attachment: fixed;
+    color: var(--nx-text);
+    transition: background-color 200ms cubic-bezier(0.16, 1, 0.3, 1), color 200ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  code, pre, kbd {
+    font-family: var(--font-mono);
+  }
+
+  button, a, input, textarea, select {
+    outline-color: #B9A7F8;
+  }
+
+  :focus-visible {
+    outline: 2px solid #F4A7D3;
+    outline-offset: 2px;
+  }
+}
+
+.nx-surface {
+  background-color: var(--nx-surface);
+  border: 1px solid var(--nx-border);
+}
+
+.nx-surface-elevated {
+  background-color: var(--nx-surface-elevated);
+  border: 1px solid var(--nx-border);
+}
+
+.nx-sidebar {
+  background-color: var(--nx-sidebar);
+  border-right: 1px solid var(--nx-border);
+}
+
+.nx-input {
+  background-color: var(--nx-input);
+  border: 1px solid var(--nx-border);
+  color: var(--nx-text);
+}
+
+.nx-input::placeholder {
+  color: var(--nx-text-muted);
+}
+
+.nx-input:focus {
+  border-color: var(--nx-border-strong);
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(216, 180, 254, 0.22);
+}
+
+.nx-divider {
+  border-color: var(--nx-border);
+}
+
+.nx-text-primary {
+  color: var(--nx-text);
+}
+
+.nx-text-secondary {
+  color: var(--nx-text-secondary);
+}
+
+.nx-text-muted {
+  color: var(--nx-text-muted);
+}
+
+.nx-text-accent {
+  color: var(--nx-accent-text);
+}
+
+.nx-text-pink {
+  color: var(--nx-accent-pink-text);
+}
+
+.nx-text-blue {
+  color: var(--nx-accent-blue-text);
+}
+
+.nx-btn-primary {
+  background: linear-gradient(135deg, #F4A7D3 0%, #D8B4FE 55%, #B9A7F8 100%);
+  color: #29213B;
+}
+
+.nx-btn-primary:hover {
+  filter: brightness(1.04);
+}
+
+.nx-hover:hover {
+  background-color: var(--nx-surface-hover);
+}
+
+.nx-fade-in {
+  animation: nxFadeIn 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes nxFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(185, 167, 248, 0.35);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(244, 167, 211, 0.55);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nx-fade-in {
+    animation: none;
+  }
+  * {
+    transition-duration: 0.01ms !important;
+  }
+}

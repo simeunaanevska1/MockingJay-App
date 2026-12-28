@@ -1,0 +1,88 @@
+import { Menu, Moon, Search, Settings, Sun } from 'lucide-react';
+import type { ViewRoute } from '../types/nexora';
+
+interface TopBarProps {
+  theme: 'dark' | 'light';
+  onToggleTheme: () => void;
+  onOpenSearch: () => void;
+  onOpenMobileMenu: () => void;
+  onNavigate: (view: ViewRoute) => void;
+  avatarUrl: string;
+  userName: string;
+}
+
+export function TopBar({
+  theme,
+  onToggleTheme,
+  onOpenSearch,
+  onOpenMobileMenu,
+  onNavigate,
+  avatarUrl,
+  userName,
+}: TopBarProps) {
+  return (
+    <header className="sticky top-0 z-20 h-16 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4 border-b nx-divider backdrop-blur-md bg-[var(--nx-bg)]/85">
+      {/* Left: Mobile trigger + Global Search trigger */}
+      <div className="flex items-center gap-3 flex-1 min-w-0 max-w-xl">
+        <button
+          type="button"
+          onClick={onOpenMobileMenu}
+          aria-label="Open navigation menu"
+          className="lg:hidden p-2 rounded-xl nx-surface nx-text-secondary hover:nx-text-primary shrink-0 cursor-pointer"
+        >
+          <Menu className="w-5 h-5" />
+        </button>
+
+        <button
+          type="button"
+          onClick={onOpenSearch}
+          className="flex items-center gap-2.5 w-full max-w-md h-10 px-3.5 rounded-xl nx-input text-sm nx-text-muted hover:border-[#F4A7D3]/60 transition-colors cursor-pointer min-w-0"
+        >
+          <Search className="w-4 h-4 shrink-0" aria-hidden="true" />
+          <span className="truncate flex-1 text-left">Search lessons, notes, resources, labs...</span>
+          <kbd className="hidden sm:inline-block text-[11px] font-mono px-1.5 py-0.5 rounded-md bg-[#D8B4FE]/15 nx-text-muted shrink-0">
+            Ctrl K
+          </kbd>
+        </button>
+      </div>
+
+      {/* Right: Theme switch, Settings, Profile */}
+      <div className="flex items-center gap-2 shrink-0">
+        <button
+          type="button"
+          onClick={onToggleTheme}
+          aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+          title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
+          className="w-9 h-9 rounded-xl nx-surface flex items-center justify-center nx-text-secondary hover:nx-text-primary hover:border-[#F4A7D3]/60 transition-colors cursor-pointer"
+        >
+          {theme === 'dark' ? <Sun className="w-[18px] h-[18px]" /> : <Moon className="w-[18px] h-[18px]" />}
+        </button>
+
+        <button
+          type="button"
+          onClick={() => onNavigate('settings')}
+          aria-label="Open settings"
+          title="Settings"
+          className="w-9 h-9 rounded-xl nx-surface flex items-center justify-center nx-text-secondary hover:nx-text-primary hover:border-[#F4A7D3]/60 transition-colors cursor-pointer"
+        >
+          <Settings className="w-[18px] h-[18px]" />
+        </button>
+
+        <button
+          type="button"
+          onClick={() => onNavigate('about')}
+          aria-label="Open profile"
+          title={userName}
+          className="w-9 h-9 rounded-full overflow-hidden border border-[#F4A7D3]/60 hover:border-[#D8B4FE] transition-colors shrink-0 cursor-pointer bg-[#29213B]"
+        >
+          <img
+            src={avatarUrl}
+            alt={userName}
+            referrerPolicy="no-referrer"
+            className="w-full h-full object-cover"
+          />
+        </button>
+      </div>
+    </header>
+  );
+}
