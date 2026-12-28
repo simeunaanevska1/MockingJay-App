@@ -30,6 +30,9 @@ export function loadNexoraState(fallback: NexoraState): NexoraState {
       profile: {
         ...fallback.profile,
         ...(parsed.profile ?? {}),
+        hobbies: (parsed.profile?.hobbies ?? fallback.profile.hobbies).filter(
+          (hobby) => hobby.trim().toLowerCase() !== 'romance'
+        ),
       },
     };
   } catch {

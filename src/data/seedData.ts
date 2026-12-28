@@ -209,7 +209,7 @@ export const SEED_STATE: NexoraState = {
     bio: 'I built NEXORA as my personal corner of the web to slow down, learn deeply, and connect theory with hands-on experiments. I enjoy understanding how systems work beneath the surface — from Linux internals and cloud infrastructure to cybersecurity, web design, and artificial intelligence.',
     avatarUrl: '/assets/aistudio/Gemini_Generated_Image_31ca8ecdcaa920de_58818382.jpeg',
     interests: ['Cybersecurity & Red Team', 'Cloud Architecture', 'Linux Internals', 'Web Design', 'Artificial Intelligence'],
-    hobbies: ['Romance', 'Sci-fi', 'Adventure', 'Sky photography', 'Cooking', 'Drawing'],
+    hobbies: ['Sci-fi', 'Adventure', 'Sky photography', 'Cooking', 'Drawing'],
     favoriteTech: ['Linux', 'Kubernetes', 'Terraform', 'TypeScript'],
     learningPhilosophy: 'Explore deeply, take concise notes in your own words, break things safely in a lab, and ship small projects that prove what you learned.',
     journeyMilestones: [
