@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { ExternalLink, GraduationCap, MapPin, Pencil, Save, X } from 'lucide-react';
+import { useAuth } from '../../contexts/AuthContext';
 import type { ProjectItem, StudyGoal, UserProfile } from '../../types/nexora';
 
 interface AboutViewProps {
@@ -10,6 +11,7 @@ interface AboutViewProps {
 }
 
 export function AboutView({ profile, projects, goals, onSaveProfile }: AboutViewProps) {
+  const { isOwner } = useAuth();
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState<UserProfile>(profile);
   const [interestsText, setInterestsText] = useState(profile.interests.join(', '));
@@ -55,7 +57,7 @@ export function AboutView({ profile, projects, goals, onSaveProfile }: AboutView
           </p>
         </div>
 
-        {!editing && (
+        {isOwner && !editing && (
           <button
             type="button"
             onClick={startEdit}

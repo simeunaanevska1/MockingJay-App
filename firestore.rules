@@ -1,0 +1,364 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 1. Global Safety Net — default deny everything not explicitly matched
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Shared Security Primitives ---
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner() {
+      return isSignedIn()
+        && 'email' in request.auth.token
+        && request.auth.token.email is string
+        && request.auth.token.email_verified == true
+        && request.auth.token.email.lower() == 'anevskasimeuna03@gmail.com';
+    }
+
+    function isValidId(id) {
+      return id is string
+        && id.size() >= 1
+        && id.size() <= 128
+        && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isOptString(data, key, maxLen) {
+      return !(key in data) || (data[key] is string && data[key].size() <= maxLen);
+    }
+
+    function isStringList(data, key, maxItems) {
+      return data[key] is list
+        && data[key].size() <= maxItems
+        && (data[key].size() == 0 || data[key][0] is string);
+    }
+
+    function hasValidBaseFields(data, docId) {
+      return data.id == docId
+        && data.ownerId is string
+        && data.ownerId == request.auth.uid
+        && data.isPublic is bool
+        && data.isPublic == true
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isImmutableUpdate(data) {
+      return data.ownerId == existing().ownerId
+        && data.createdAt == existing().createdAt
+        && data.updatedAt == request.time;
+    }
+
+    function isValidCreateTimestamps(data) {
+      return data.createdAt == request.time
+        && data.updatedAt == request.time;
+    }
+
+    // --- Entity Validation Blueprints ---
+    function isValidWorkspaceMeta(data) {
+      return data.keys().hasAll(['ownerId', 'isPublic', 'version', 'profile', 'settings', 'collections', 'recentActivity', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'isPublic', 'version', 'profile', 'settings', 'collections', 'recentActivity', 'lastVisitedLessonId', 'createdAt', 'updatedAt'])
+        && data.ownerId is string
+        && data.ownerId == request.auth.uid
+        && data.isPublic is bool
+        && data.isPublic == true
+        && data.version is number
+        && data.version >= 1
+        && data.version <= 100
+        && data.profile is map
+        && data.profile.keys().hasOnly(['name', 'headline', 'location', 'university', 'bio', 'avatarUrl', 'interests', 'hobbies', 'favoriteTech', 'learningPhilosophy', 'journeyMilestones', 'socialLinks'])
+        && data.profile.name is string && data.profile.name.size() <= 160
+        && isOptString(data.profile, 'headline', 240)
+        && isOptString(data.profile, 'location', 120)
+        && isOptString(data.profile, 'university', 300)
+        && isOptString(data.profile, 'bio', 4000)
+        && isOptString(data.profile, 'avatarUrl', 2000)
+        && isOptString(data.profile, 'learningPhilosophy', 2000)
+        && data.settings is map
+        && data.settings.keys().hasOnly(['theme', 'dailyGoalMinutes', 'todayMinutesLogged', 'streakDays', 'lastStudyDate', 'weeklyMinutes'])
+        && data.settings.theme in ['dark', 'light']
+        && data.settings.dailyGoalMinutes is number && data.settings.dailyGoalMinutes >= 5 && data.settings.dailyGoalMinutes <= 720
+        && data.settings.todayMinutesLogged is number && data.settings.todayMinutesLogged >= 0 && data.settings.todayMinutesLogged <= 1440
+        && data.settings.streakDays is number && data.settings.streakDays >= 0 && data.settings.streakDays <= 10000
+        && isOptString(data.settings, 'lastStudyDate', 32)
+        && isStringList(data, 'collections', 50)
+        && data.recentActivity is list && data.recentActivity.size() <= 20
+        && (data.recentActivity.size() == 0 || data.recentActivity[0] is map)
+        && isOptString(data, 'lastVisitedLessonId', 128)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidModule(data, docId) {
+      return hasValidBaseFields(data, docId)
+        && data.keys().hasAll(['id', 'ownerId', 'isPublic', 'pathId', 'order', 'title', 'description', 'lessons', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'ownerId', 'isPublic', 'pathId', 'order', 'title', 'description', 'lessons', 'createdAt', 'updatedAt'])
+        && data.pathId in ['cybersecurity', 'cloud', 'devops', 'programming']
+        && data.order is number && data.order >= 1 && data.order <= 500
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 200
+        && data.description is string && data.description.size() <= 2000
+        && data.lessons is list && data.lessons.size() <= 100
+        && (data.lessons.size() == 0 || data.lessons[0] is map);
+    }
+
+    function isValidLessonProgress(data, docId) {
+      return hasValidBaseFields(data, docId)
+        && data.keys().hasAll(['id', 'ownerId', 'isPublic', 'completed', 'notes', 'whatILearned', 'completedTaskIds', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'ownerId', 'isPublic', 'completed', 'notes', 'whatILearned', 'completedTaskIds', 'quizScore', 'lastAccessedAt', 'createdAt', 'updatedAt'])
+        && data.completed is bool
+        && data.notes is string && data.notes.size() <= 50000
+        && data.whatILearned is string && data.whatILearned.size() <= 20000
+        && isStringList(data, 'completedTaskIds', 100)
+        && (!('quizScore' in data) || data.quizScore is map)
+        && isOptString(data, 'lastAccessedAt', 64);
+    }
+
+    function isValidNote(data, docId) {
+      return hasValidBaseFields(data, docId)
+        && data.keys().hasAll(['id', 'ownerId', 'isPublic', 'title', 'category', 'description', 'content', 'links', 'createdDate', 'updatedDate', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'ownerId', 'isPublic', 'title', 'category', 'description', 'content', 'codeSnippet', 'links', 'linkedPathId', 'linkedModuleId', 'linkedLessonId', 'createdDate', 'updatedDate', 'createdAt', 'updatedAt'])
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 240
+        && data.category in ['Networking', 'Linux', 'Cybersecurity', 'Cryptography', 'Cloud Computing', 'Docker and Kubernetes', 'Programming', 'Databases']
+        && data.description is string && data.description.size() <= 1000
+        && data.content is string && data.content.size() <= 100000
+        && (!('codeSnippet' in data) || data.codeSnippet is map)
+        && data.links is list && data.links.size() <= 30
+        && (data.links.size() == 0 || data.links[0] is map)
+        && isOptString(data, 'linkedPathId', 40)
+        && isOptString(data, 'linkedModuleId', 128)
+        && isOptString(data, 'linkedLessonId', 128)
+        && data.createdDate is string && data.createdDate.size() <= 32
+        && data.updatedDate is string && data.updatedDate.size() <= 32;
+    }
+
+    function isValidResource(data, docId) {
+      return hasValidBaseFields(data, docId)
+        && data.keys().hasAll(['id', 'ownerId', 'isPublic', 'title', 'type', 'category', 'description', 'bookmarked', 'addedAt', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'ownerId', 'isPublic', 'title', 'type', 'category', 'description', 'url', 'fileName', 'fileSize', 'author', 'durationOrPages', 'bookmarked', 'addedAt', 'createdAt', 'updatedAt'])
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 240
+        && data.type in ['PDF / Document', 'Video Tutorial', 'Documentation', 'Online Course', 'Article', 'Website']
+        && data.category is string && data.category.size() <= 80
+        && data.description is string && data.description.size() <= 2000
+        && isOptString(data, 'url', 2000)
+        && isOptString(data, 'fileName', 240)
+        && isOptString(data, 'fileSize', 64)
+        && isOptString(data, 'author', 160)
+        && isOptString(data, 'durationOrPages', 80)
+        && data.bookmarked is bool
+        && data.addedAt is string && data.addedAt.size() <= 32;
+    }
+
+    function isValidProject(data, docId) {
+      return hasValidBaseFields(data, docId)
+        && data.keys().hasAll(['id', 'ownerId', 'isPublic', 'title', 'category', 'status', 'description', 'technologies', 'documentation', 'createdDate', 'updatedDate', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'ownerId', 'isPublic', 'title', 'category', 'status', 'description', 'technologies', 'documentation', 'repoUrl', 'attachmentName', 'createdDate', 'updatedDate', 'createdAt', 'updatedAt'])
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 240
+        && data.category is string && data.category.size() <= 80
+        && data.status in ['Planned', 'In Progress', 'Completed', 'Archived']
+        && data.description is string && data.description.size() <= 4000
+        && isStringList(data, 'technologies', 40)
+        && data.documentation is string && data.documentation.size() <= 50000
+        && isOptString(data, 'repoUrl', 2000)
+        && isOptString(data, 'attachmentName', 240)
+        && data.createdDate is string && data.createdDate.size() <= 32
+        && data.updatedDate is string && data.updatedDate.size() <= 32;
+    }
+
+    function isValidBookmark(data, docId) {
+      return hasValidBaseFields(data, docId)
+        && data.keys().hasAll(['id', 'ownerId', 'isPublic', 'title', 'url', 'description', 'category', 'collection', 'comment', 'addedAt', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'ownerId', 'isPublic', 'title', 'url', 'description', 'category', 'collection', 'comment', 'addedAt', 'createdAt', 'updatedAt'])
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 240
+        && data.url is string && data.url.size() >= 1 && data.url.size() <= 2000
+        && data.description is string && data.description.size() <= 2000
+        && data.category is string && data.category.size() <= 80
+        && data.collection is string && data.collection.size() <= 100
+        && data.comment is string && data.comment.size() <= 2000
+        && data.addedAt is string && data.addedAt.size() <= 32;
+    }
+
+    function isValidJournal(data, docId) {
+      return hasValidBaseFields(data, docId)
+        && data.keys().hasAll(['id', 'ownerId', 'isPublic', 'date', 'title', 'studyMinutes', 'focusArea', 'summary', 'discoveries', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'ownerId', 'isPublic', 'date', 'title', 'studyMinutes', 'focusArea', 'summary', 'discoveries', 'createdAt', 'updatedAt'])
+        && data.date is string && data.date.size() <= 32
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 240
+        && data.studyMinutes is number && data.studyMinutes >= 1 && data.studyMinutes <= 1440
+        && data.focusArea is string && data.focusArea.size() <= 120
+        && data.summary is string && data.summary.size() <= 10000
+        && data.discoveries is string && data.discoveries.size() <= 5000;
+    }
+
+    function isValidGlossary(data, docId) {
+      return hasValidBaseFields(data, docId)
+        && data.keys().hasAll(['id', 'ownerId', 'isPublic', 'term', 'category', 'definition', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'ownerId', 'isPublic', 'term', 'category', 'definition', 'example', 'createdAt', 'updatedAt'])
+        && data.term is string && data.term.size() >= 1 && data.term.size() <= 160
+        && data.category is string && data.category.size() <= 80
+        && data.definition is string && data.definition.size() >= 1 && data.definition.size() <= 4000
+        && isOptString(data, 'example', 2000);
+    }
+
+    function isValidCommand(data, docId) {
+      return hasValidBaseFields(data, docId)
+        && data.keys().hasAll(['id', 'ownerId', 'isPublic', 'title', 'category', 'command', 'explanation', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'ownerId', 'isPublic', 'title', 'category', 'command', 'explanation', 'exampleOutput', 'createdAt', 'updatedAt'])
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 200
+        && data.category in ['Linux', 'Networking', 'Docker', 'Kubernetes', 'Git', 'Cloud', 'SQL']
+        && data.command is string && data.command.size() >= 1 && data.command.size() <= 4000
+        && data.explanation is string && data.explanation.size() <= 2000
+        && isOptString(data, 'exampleOutput', 4000);
+    }
+
+    function isValidFlashcard(data, docId) {
+      return hasValidBaseFields(data, docId)
+        && data.keys().hasAll(['id', 'ownerId', 'isPublic', 'deck', 'front', 'back', 'mastered', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'ownerId', 'isPublic', 'deck', 'front', 'back', 'mastered', 'createdAt', 'updatedAt'])
+        && data.deck is string && data.deck.size() >= 1 && data.deck.size() <= 100
+        && data.front is string && data.front.size() >= 1 && data.front.size() <= 2000
+        && data.back is string && data.back.size() >= 1 && data.back.size() <= 4000
+        && data.mastered is bool;
+    }
+
+    function isValidGoal(data, docId) {
+      return hasValidBaseFields(data, docId)
+        && data.keys().hasAll(['id', 'ownerId', 'isPublic', 'title', 'category', 'targetDate', 'progressPercent', 'completed', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'ownerId', 'isPublic', 'title', 'category', 'targetDate', 'progressPercent', 'completed', 'notes', 'createdAt', 'updatedAt'])
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 240
+        && data.category is string && data.category.size() <= 80
+        && data.targetDate is string && data.targetDate.size() <= 32
+        && data.progressPercent is number && data.progressPercent >= 0 && data.progressPercent <= 100
+        && data.completed is bool
+        && isOptString(data, 'notes', 2000);
+    }
+
+    // --- Collection Rules: Public Read-Only, Single Verified Owner Write ---
+    match /workspace/{docId} {
+      allow get: if isValidId(docId) && docId == 'meta' && (resource == null || resource.data.isPublic == true);
+      allow list: if false;
+      allow create: if isOwner()
+        && isValidId(docId)
+        && docId == 'meta'
+        && isValidWorkspaceMeta(incoming())
+        && isValidCreateTimestamps(incoming());
+      allow update: if isOwner()
+        && isValidId(docId)
+        && docId == 'meta'
+        && isValidWorkspaceMeta(incoming())
+        && isImmutableUpdate(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['version', 'profile', 'settings', 'collections', 'recentActivity', 'lastVisitedLessonId', 'updatedAt']);
+      allow delete: if false;
+    }
+
+    match /modules/{moduleId} {
+      allow get: if isValidId(moduleId) && (resource == null || resource.data.isPublic == true);
+      allow list: if resource.data.isPublic == true;
+      allow create: if isOwner() && isValidId(moduleId) && isValidModule(incoming(), moduleId) && isValidCreateTimestamps(incoming());
+      allow update: if isOwner() && isValidId(moduleId) && isValidModule(incoming(), moduleId) && isImmutableUpdate(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['pathId', 'order', 'title', 'description', 'lessons', 'updatedAt']);
+      allow delete: if isOwner() && isValidId(moduleId);
+    }
+
+    match /lessonProgress/{lessonId} {
+      allow get: if isValidId(lessonId) && (resource == null || resource.data.isPublic == true);
+      allow list: if resource.data.isPublic == true;
+      allow create: if isOwner() && isValidId(lessonId) && isValidLessonProgress(incoming(), lessonId) && isValidCreateTimestamps(incoming());
+      allow update: if isOwner() && isValidId(lessonId) && isValidLessonProgress(incoming(), lessonId) && isImmutableUpdate(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['completed', 'notes', 'whatILearned', 'completedTaskIds', 'quizScore', 'lastAccessedAt', 'updatedAt']);
+      allow delete: if isOwner() && isValidId(lessonId);
+    }
+
+    match /notes/{noteId} {
+      allow get: if isValidId(noteId) && (resource == null || resource.data.isPublic == true);
+      allow list: if resource.data.isPublic == true;
+      allow create: if isOwner() && isValidId(noteId) && isValidNote(incoming(), noteId) && isValidCreateTimestamps(incoming());
+      allow update: if isOwner() && isValidId(noteId) && isValidNote(incoming(), noteId) && isImmutableUpdate(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'category', 'description', 'content', 'codeSnippet', 'links', 'linkedPathId', 'linkedModuleId', 'linkedLessonId', 'updatedDate', 'updatedAt']);
+      allow delete: if isOwner() && isValidId(noteId);
+    }
+
+    match /resources/{resourceId} {
+      allow get: if isValidId(resourceId) && (resource == null || resource.data.isPublic == true);
+      allow list: if resource.data.isPublic == true;
+      allow create: if isOwner() && isValidId(resourceId) && isValidResource(incoming(), resourceId) && isValidCreateTimestamps(incoming());
+      allow update: if isOwner() && isValidId(resourceId) && isValidResource(incoming(), resourceId) && isImmutableUpdate(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'type', 'category', 'description', 'url', 'fileName', 'fileSize', 'author', 'durationOrPages', 'bookmarked', 'addedAt', 'updatedAt']);
+      allow delete: if isOwner() && isValidId(resourceId);
+    }
+
+    match /projects/{projectId} {
+      allow get: if isValidId(projectId) && (resource == null || resource.data.isPublic == true);
+      allow list: if resource.data.isPublic == true;
+      allow create: if isOwner() && isValidId(projectId) && isValidProject(incoming(), projectId) && isValidCreateTimestamps(incoming());
+      allow update: if isOwner() && isValidId(projectId) && isValidProject(incoming(), projectId) && isImmutableUpdate(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'category', 'status', 'description', 'technologies', 'documentation', 'repoUrl', 'attachmentName', 'updatedDate', 'updatedAt']);
+      allow delete: if isOwner() && isValidId(projectId);
+    }
+
+    match /bookmarks/{bookmarkId} {
+      allow get: if isValidId(bookmarkId) && (resource == null || resource.data.isPublic == true);
+      allow list: if resource.data.isPublic == true;
+      allow create: if isOwner() && isValidId(bookmarkId) && isValidBookmark(incoming(), bookmarkId) && isValidCreateTimestamps(incoming());
+      allow update: if isOwner() && isValidId(bookmarkId) && isValidBookmark(incoming(), bookmarkId) && isImmutableUpdate(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'url', 'description', 'category', 'collection', 'comment', 'addedAt', 'updatedAt']);
+      allow delete: if isOwner() && isValidId(bookmarkId);
+    }
+
+    match /journal/{entryId} {
+      allow get: if isValidId(entryId) && (resource == null || resource.data.isPublic == true);
+      allow list: if resource.data.isPublic == true;
+      allow create: if isOwner() && isValidId(entryId) && isValidJournal(incoming(), entryId) && isValidCreateTimestamps(incoming());
+      allow update: if isOwner() && isValidId(entryId) && isValidJournal(incoming(), entryId) && isImmutableUpdate(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['date', 'title', 'studyMinutes', 'focusArea', 'summary', 'discoveries', 'updatedAt']);
+      allow delete: if isOwner() && isValidId(entryId);
+    }
+
+    match /glossary/{termId} {
+      allow get: if isValidId(termId) && (resource == null || resource.data.isPublic == true);
+      allow list: if resource.data.isPublic == true;
+      allow create: if isOwner() && isValidId(termId) && isValidGlossary(incoming(), termId) && isValidCreateTimestamps(incoming());
+      allow update: if isOwner() && isValidId(termId) && isValidGlossary(incoming(), termId) && isImmutableUpdate(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['term', 'category', 'definition', 'example', 'updatedAt']);
+      allow delete: if isOwner() && isValidId(termId);
+    }
+
+    match /commands/{commandId} {
+      allow get: if isValidId(commandId) && (resource == null || resource.data.isPublic == true);
+      allow list: if resource.data.isPublic == true;
+      allow create: if isOwner() && isValidId(commandId) && isValidCommand(incoming(), commandId) && isValidCreateTimestamps(incoming());
+      allow update: if isOwner() && isValidId(commandId) && isValidCommand(incoming(), commandId) && isImmutableUpdate(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'category', 'command', 'explanation', 'exampleOutput', 'updatedAt']);
+      allow delete: if isOwner() && isValidId(commandId);
+    }
+
+    match /flashcards/{cardId} {
+      allow get: if isValidId(cardId) && (resource == null || resource.data.isPublic == true);
+      allow list: if resource.data.isPublic == true;
+      allow create: if isOwner() && isValidId(cardId) && isValidFlashcard(incoming(), cardId) && isValidCreateTimestamps(incoming());
+      allow update: if isOwner() && isValidId(cardId) && isValidFlashcard(incoming(), cardId) && isImmutableUpdate(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['deck', 'front', 'back', 'mastered', 'updatedAt']);
+      allow delete: if isOwner() && isValidId(cardId);
+    }
+
+    match /goals/{goalId} {
+      allow get: if isValidId(goalId) && (resource == null || resource.data.isPublic == true);
+      allow list: if resource.data.isPublic == true;
+      allow create: if isOwner() && isValidId(goalId) && isValidGoal(incoming(), goalId) && isValidCreateTimestamps(incoming());
+      allow update: if isOwner() && isValidId(goalId) && isValidGoal(incoming(), goalId) && isImmutableUpdate(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'category', 'targetDate', 'progressPercent', 'completed', 'notes', 'updatedAt']);
+      allow delete: if isOwner() && isValidId(goalId);
+    }
+  }
+}

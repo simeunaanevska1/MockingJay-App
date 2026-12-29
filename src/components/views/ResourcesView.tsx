@@ -14,6 +14,7 @@ import {
   Upload,
   X,
 } from 'lucide-react';
+import { useAuth } from '../../contexts/AuthContext';
 import { formatShortDate, generateId } from '../../utils/progress';
 import type { ResourceItem, ResourceType } from '../../types/nexora';
 
@@ -67,6 +68,7 @@ export function ResourcesView({
   onDeleteResource,
   onToggleBookmark,
 }: ResourcesViewProps) {
+  const { isOwner } = useAuth();
   const [query, setQuery] = useState('');
   const [typeFilter, setTypeFilter] = useState<'All' | ResourceType>('All');
   const [categoryFilter, setCategoryFilter] = useState('All');
@@ -156,14 +158,16 @@ export function ResourcesView({
           </p>
         </div>
 
-        <button
-          type="button"
-          onClick={() => setShowModal(true)}
-          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl nx-btn-primary text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer self-start sm:self-auto"
-        >
-          <Plus className="w-4 h-4" aria-hidden="true" />
-          <span>Add Resource</span>
-        </button>
+        {isOwner && (
+          <button
+            type="button"
+            onClick={() => setShowModal(true)}
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl nx-btn-primary text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer self-start sm:self-auto"
+          >
+            <Plus className="w-4 h-4" aria-hidden="true" />
+            <span>Add Resource</span>
+          </button>
+        )}
       </div>
 
       {/* Filters */}
@@ -221,26 +225,28 @@ export function ResourcesView({
                     <div className="w-10 h-10 rounded-xl bg-[#E5D854]/14 flex items-center justify-center nx-text-gold shrink-0">
                       <Icon className="w-5 h-5" aria-hidden="true" />
                     </div>
-                    <div className="flex items-center gap-1">
-                      <button
-                        type="button"
-                        onClick={() => onToggleBookmark(res.id)}
-                        aria-label={res.bookmarked ? 'Remove bookmark' : 'Bookmark resource'}
-                        className={`p-1.5 rounded-lg cursor-pointer transition-colors ${
-                          res.bookmarked ? 'nx-text-gold' : 'nx-text-muted hover:nx-text-primary'
-                        }`}
-                      >
-                        <Bookmark className={`w-4 h-4 ${res.bookmarked ? 'fill-current' : ''}`} />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => onDeleteResource(res.id)}
-                        aria-label="Delete resource"
-                        className="p-1.5 rounded-lg nx-text-muted hover:text-rose-400 cursor-pointer"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
-                    </div>
+                    {isOwner && (
+                      <div className="flex items-center gap-1">
+                        <button
+                          type="button"
+                          onClick={() => onToggleBookmark(res.id)}
+                          aria-label={res.bookmarked ? 'Remove bookmark' : 'Bookmark resource'}
+                          className={`p-1.5 rounded-lg cursor-pointer transition-colors ${
+                            res.bookmarked ? 'nx-text-gold' : 'nx-text-muted hover:nx-text-primary'
+                          }`}
+                        >
+                          <Bookmark className={`w-4 h-4 ${res.bookmarked ? 'fill-current' : ''}`} />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => onDeleteResource(res.id)}
+                          aria-label="Delete resource"
+                          className="p-1.5 rounded-lg nx-text-muted hover:text-rose-400 cursor-pointer"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                    )}
                   </div>
 
                   <div>

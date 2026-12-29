@@ -9,6 +9,7 @@ import {
   Plus,
   Target,
 } from 'lucide-react';
+import { useAuth } from '../../contexts/AuthContext';
 import { LEARNING_PATHS } from '../../data/curriculum';
 import { MediaBanner } from '../MediaBanner';
 import { PathIcon } from '../PathIcon';
@@ -35,6 +36,7 @@ export function DashboardView({
   onNavigate,
   onLogStudyMinutes,
 }: DashboardViewProps) {
+  const { isOwner } = useAuth();
   const globalProgress = getGlobalProgress(state.lessonProgress, state.pathModules);
   const lastLesson = state.lastVisitedLessonId
     ? findLessonContext(state.lastVisitedLessonId, state.pathModules)
@@ -137,15 +139,17 @@ export function DashboardView({
                 {state.settings.todayMinutesLogged}/{state.settings.dailyGoalMinutes} min
               </p>
             </div>
-            <button
-              type="button"
-              onClick={() => onLogStudyMinutes(15)}
-              title="Log 15 minutes of study"
-              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#B22626]/20 border border-[#B22626] hover:bg-[#B22626] text-xs font-semibold text-[#F4F4F5] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              <Plus className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>15m</span>
-            </button>
+            {isOwner && (
+              <button
+                type="button"
+                onClick={() => onLogStudyMinutes(15)}
+                title="Log 15 minutes of study"
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#B22626]/20 border border-[#B22626] hover:bg-[#B22626] text-xs font-semibold text-[#F4F4F5] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                <Plus className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>15m</span>
+              </button>
+            )}
           </div>
           <div className="h-1.5 rounded-full bg-[#2C2C2E] overflow-hidden">
             <div

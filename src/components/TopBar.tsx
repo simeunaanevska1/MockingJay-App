@@ -1,4 +1,5 @@
-import { Menu, Moon, Search, Settings, Sun } from 'lucide-react';
+import { Lock, LogIn, LogOut, Menu, Moon, Search, Settings, Sun } from 'lucide-react';
+import { useAuth } from '../contexts/AuthContext';
 import type { ViewRoute } from '../types/nexora';
 
 interface TopBarProps {
@@ -20,6 +21,8 @@ export function TopBar({
   avatarUrl,
   userName,
 }: TopBarProps) {
+  const { user, isOwner, authReady, signIn, signOut } = useAuth();
+
   return (
     <header className="sticky top-0 z-20 h-16 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4 border-b nx-divider backdrop-blur-md bg-[var(--nx-bg)]/85">
       {/* Left: Mobile trigger + Global Search trigger */}
@@ -46,8 +49,44 @@ export function TopBar({
         </button>
       </div>
 
-      {/* Right: Theme switch, Settings, Profile */}
+      {/* Right: Access control, Theme switch, Settings, Profile */}
       <div className="flex items-center gap-2 shrink-0">
+        {authReady && !isOwner && (
+          <span
+            className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#1A1A1A] border border-[#2C2C2E] text-xs font-medium nx-text-muted whitespace-nowrap"
+            title="Visitors have read-only access"
+          >
+            <Lock className="w-3.5 h-3.5 nx-text-gold" aria-hidden="true" />
+            <span>Read-only</span>
+          </span>
+        )}
+
+        {authReady && (
+          user ? (
+            <button
+              type="button"
+              onClick={() => void signOut()}
+              aria-label="Sign out"
+              title={`Signed in as ${user.email ?? 'account'} (${isOwner ? 'Owner' : 'Read-only'}) — Click to sign out`}
+              className="h-9 px-3 rounded-xl nx-surface flex items-center gap-1.5 text-xs font-medium nx-text-secondary hover:nx-text-primary hover:border-[#DD8B26]/70 transition-colors cursor-pointer whitespace-nowrap"
+            >
+              <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
+              <span className="hidden sm:inline">{isOwner ? 'Owner · Sign out' : 'Sign out'}</span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => void signIn()}
+              aria-label="Owner sign in"
+              title="Sign in with your Google account to edit Mockingjay"
+              className="h-9 px-3 rounded-xl nx-surface flex items-center gap-1.5 text-xs font-medium nx-text-accent hover:border-[#DD8B26] transition-colors cursor-pointer whitespace-nowrap"
+            >
+              <LogIn className="w-3.5 h-3.5" aria-hidden="true" />
+              <span className="hidden sm:inline">Owner Sign In</span>
+            </button>
+          )
+        )}
+
         <button
           type="button"
           onClick={onToggleTheme}

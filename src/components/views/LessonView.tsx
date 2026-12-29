@@ -14,6 +14,7 @@ import {
   PlayCircle,
   Save,
 } from 'lucide-react';
+import { useAuth } from '../../contexts/AuthContext';
 import { downloadTextFile } from '../../services/storage';
 import type { LearningPath, Lesson, LessonUserState, Module } from '../../types/nexora';
 
@@ -44,6 +45,7 @@ export function LessonView({
   onUpdateProgress,
   onSaveToNotesDatabase,
 }: LessonViewProps) {
+  const { isOwner } = useAuth();
   const [tab, setTab] = useState<LessonTab>('lecture');
   const [notesDraft, setNotesDraft] = useState(progress?.notes ?? '');
   const [learnedDraft, setLearnedDraft] = useState(progress?.whatILearned ?? '');
@@ -158,27 +160,29 @@ export function LessonView({
           {savedNotice && (
             <span className="text-xs font-medium nx-text-accent">{savedNotice}</span>
           )}
-          <button
-            type="button"
-            onClick={() => onUpdateProgress(lesson.id, { completed: !completed })}
-            className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition-all whitespace-nowrap shrink-0 cursor-pointer ${
-              completed
-                ? 'bg-[#E5D854]/16 nx-text-gold border border-[#E5D854]/50'
-                : 'nx-btn-primary'
-            }`}
-          >
-            {completed ? (
-              <>
-                <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
-                <span>Completed</span>
-              </>
-            ) : (
-              <>
-                <Check className="w-4 h-4" aria-hidden="true" />
-                <span>Mark as Complete</span>
-              </>
-            )}
-          </button>
+          {isOwner && (
+            <button
+              type="button"
+              onClick={() => onUpdateProgress(lesson.id, { completed: !completed })}
+              className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition-all whitespace-nowrap shrink-0 cursor-pointer ${
+                completed
+                  ? 'bg-[#E5D854]/16 nx-text-gold border border-[#E5D854]/50'
+                  : 'nx-btn-primary'
+              }`}
+            >
+              {completed ? (
+                <>
+                  <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
+                  <span>Completed</span>
+                </>
+              ) : (
+                <>
+                  <Check className="w-4 h-4" aria-hidden="true" />
+                  <span>Mark as Complete</span>
+                </>
+              )}
+            </button>
+          )}
         </div>
       </div>
 
@@ -374,31 +378,34 @@ export function LessonView({
                 Record commands, explanations, edge cases, and links specific to this lesson.
               </p>
             </div>
-            <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                onClick={handleSyncToLibrary}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl nx-surface-elevated hover:border-[#DD8B26]/70 text-xs font-medium nx-text-primary cursor-pointer"
-              >
-                <NotebookPen className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Copy to My Notes</span>
-              </button>
-              <button
-                type="button"
-                onClick={handleSaveNotes}
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl nx-btn-primary text-xs font-semibold cursor-pointer"
-              >
-                <Save className="w-3.5 h-3.5" aria-hidden="true" />
-                <span>Save Notes</span>
-              </button>
-            </div>
+            {isOwner && (
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handleSyncToLibrary}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl nx-surface-elevated hover:border-[#DD8B26]/70 text-xs font-medium nx-text-primary cursor-pointer"
+                >
+                  <NotebookPen className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Copy to My Notes</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={handleSaveNotes}
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl nx-btn-primary text-xs font-semibold cursor-pointer"
+                >
+                  <Save className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Save Notes</span>
+                </button>
+              </div>
+            )}
           </div>
 
           <textarea
             value={notesDraft}
-            onChange={(e) => setNotesDraft(e.target.value)}
+            readOnly={!isOwner}
+            onChange={(e) => isOwner && setNotesDraft(e.target.value)}
             rows={12}
-            placeholder="Write your explanations, key commands, troubleshooting clues, and questions here..."
+            placeholder={isOwner ? 'Write your explanations, key commands, troubleshooting clues, and questions here...' : 'No notes published for this lesson yet.'}
             className="w-full p-4 rounded-xl nx-input text-sm leading-relaxed font-mono resize-y"
           />
         </section>
@@ -419,16 +426,17 @@ export function LessonView({
                   <div key={task.id} className="py-4 flex items-start gap-3.5">
                     <button
                       type="button"
-                      onClick={() => handleToggleTask(task.id)}
+                      disabled={!isOwner}
+                      onClick={() => isOwner && handleToggleTask(task.id)}
                       aria-label={`Toggle task ${task.title}`}
-                      className="mt-0.5 shrink-0 cursor-pointer"
+                      className={`mt-0.5 shrink-0 ${isOwner ? 'cursor-pointer' : 'cursor-default'}`}
                     >
                       {done ? (
                         <span className="w-5 h-5 rounded-full bg-[#E5D854] text-[#121212] flex items-center justify-center">
                           <Check className="w-3.5 h-3.5 stroke-[2.75]" />
                         </span>
                       ) : (
-                        <Circle className="w-5 h-5 nx-text-muted hover:text-[#DD8B26]" />
+                        <Circle className={`w-5 h-5 nx-text-muted ${isOwner ? 'hover:text-[#DD8B26]' : ''}`} />
                       )}
                     </button>
                     <div className="space-y-2 flex-1 min-w-0">
@@ -561,20 +569,23 @@ export function LessonView({
               Summarize the most important concepts in your own words to lock in understanding.
             </p>
           </div>
-          <button
-            type="button"
-            onClick={handleSaveLearned}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#DD8B26]/14 hover:bg-[#DD8B26]/24 text-xs font-semibold nx-text-accent cursor-pointer whitespace-nowrap shrink-0"
-          >
-            <Save className="w-3.5 h-3.5" aria-hidden="true" />
-            <span>Save Summary</span>
-          </button>
+          {isOwner && (
+            <button
+              type="button"
+              onClick={handleSaveLearned}
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#DD8B26]/14 hover:bg-[#DD8B26]/24 text-xs font-semibold nx-text-accent cursor-pointer whitespace-nowrap shrink-0"
+            >
+              <Save className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Save Summary</span>
+            </button>
+          )}
         </div>
         <textarea
           value={learnedDraft}
-          onChange={(e) => setLearnedDraft(e.target.value)}
+          readOnly={!isOwner}
+          onChange={(e) => isOwner && setLearnedDraft(e.target.value)}
           rows={3}
-          placeholder="Three key takeaways I now understand from this lesson..."
+          placeholder={isOwner ? 'Three key takeaways I now understand from this lesson...' : 'No summary published yet.'}
           className="w-full p-4 rounded-xl nx-input text-sm leading-relaxed resize-y"
         />
       </section>
