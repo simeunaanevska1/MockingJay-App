@@ -319,6 +319,8 @@ export default function App() {
         mobileOpen={mobileMenuOpen}
         onCloseMobile={() => setMobileMenuOpen(false)}
         overallPercent={globalProgress.percent}
+        dueFlashcardsCount={state.flashcards.filter((f) => !f.mastered).length}
+        activeGoalsCount={state.goals.filter((g) => !g.completed).length}
       />
 
       <div className="flex-1 flex flex-col min-w-0 lg:pl-[256px]">
@@ -570,7 +572,7 @@ export default function App() {
         </main>
 
         <footer className="px-6 lg:px-10 py-5 border-t nx-divider text-xs nx-text-muted flex flex-col sm:flex-row items-center justify-between gap-2 max-w-[1280px] w-full mx-auto">
-          <span>NEXORA · Personal Learning & Knowledge Hub</span>
+          <span>Mockingjay · Personal Learning & Knowledge Hub</span>
           <span>Local browser workspace · Ready to connect to your backend</span>
         </footer>
       </div>

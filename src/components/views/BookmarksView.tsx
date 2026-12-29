@@ -95,7 +95,7 @@ export function BookmarksView({
           <button
             type="button"
             onClick={() => setShowCollectionInput((v) => !v)}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl nx-surface text-sm font-medium nx-text-primary hover:border-[#10B981]/55 whitespace-nowrap cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl nx-surface text-sm font-medium nx-text-primary hover:border-[#DD8B26]/70 whitespace-nowrap cursor-pointer"
           >
             <FolderPlus className="w-4 h-4" aria-hidden="true" />
             <span>New Collection</span>
@@ -200,7 +200,7 @@ export function BookmarksView({
                   href={bm.url}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1 nx-text-info font-medium hover:underline shrink-0"
+                  className="inline-flex items-center gap-1 nx-text-gold font-medium hover:underline shrink-0"
                 >
                   <span>Visit</span>
                   <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />

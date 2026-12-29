@@ -167,10 +167,10 @@ export function RoadmapView({
               </span>
               <span className="font-mono font-bold nx-text-primary">{stats.percent}%</span>
             </div>
-            <div className="h-2.5 rounded-full bg-[#26272B] overflow-hidden">
+            <div className="h-2.5 rounded-full bg-[#2C2C2E] overflow-hidden">
               <div
-                className="h-full rounded-full transition-all duration-300"
-                style={{ width: `${stats.percent}%`, backgroundColor: path.accentHex }}
+                className="h-full rounded-full nx-progress-fill transition-all duration-300"
+                style={{ width: `${stats.percent}%` }}
               />
             </div>
           </div>
@@ -194,7 +194,7 @@ export function RoadmapView({
           <button
             type="button"
             onClick={() => setShowModuleModal(true)}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-semibold text-[#0E0F10] hover:brightness-105 transition-all whitespace-nowrap shrink-0 cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-semibold text-[#121212] hover:brightness-105 transition-all whitespace-nowrap shrink-0 cursor-pointer"
             style={{ backgroundColor: path.accentHex }}
           >
             <Plus className="w-4 h-4" aria-hidden="true" />
@@ -234,7 +234,7 @@ export function RoadmapView({
           <button
             type="button"
             onClick={() => setShowModuleModal(true)}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold text-[#0E0F10] hover:brightness-105 cursor-pointer"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold text-[#121212] hover:brightness-105 cursor-pointer"
             style={{ backgroundColor: path.accentHex }}
           >
             <Plus className="w-4 h-4" aria-hidden="true" />
@@ -283,10 +283,10 @@ export function RoadmapView({
                         <span className="nx-text-muted">Progress</span>
                         <span className="font-mono font-semibold nx-text-primary">{mp.percent}%</span>
                       </div>
-                      <div className="h-1.5 rounded-full bg-[#26272B] overflow-hidden">
+                      <div className="h-1.5 rounded-full bg-[#2C2C2E] overflow-hidden">
                         <div
-                          className="h-full rounded-full transition-all duration-300"
-                          style={{ width: `${mp.percent}%`, backgroundColor: path.accentHex }}
+                          className="h-full rounded-full nx-progress-fill transition-all duration-300"
+                          style={{ width: `${mp.percent}%` }}
                         />
                       </div>
                     </div>
@@ -312,7 +312,7 @@ export function RoadmapView({
                       <button
                         type="button"
                         onClick={() => setLessonTargetModule(mod)}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg nx-surface-elevated hover:border-[#10B981]/55 text-xs font-medium nx-text-primary cursor-pointer self-start sm:self-auto"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg nx-surface-elevated hover:border-[#DD8B26]/70 text-xs font-medium nx-text-primary cursor-pointer self-start sm:self-auto"
                       >
                         <Plus className="w-3.5 h-3.5" aria-hidden="true" />
                         <span>Add Lesson</span>
@@ -341,13 +341,13 @@ export function RoadmapView({
                                 >
                                   {completed ? (
                                     <span
-                                      className="w-6 h-6 rounded-full flex items-center justify-center text-[#0E0F10]"
+                                      className="w-6 h-6 rounded-full flex items-center justify-center text-[#121212]"
                                       style={{ backgroundColor: path.accentHex }}
                                     >
                                       <Check className="w-3.5 h-3.5 stroke-[2.75]" />
                                     </span>
                                   ) : (
-                                    <Circle className="w-6 h-6 nx-text-muted hover:text-[#10B981]" />
+                                    <Circle className="w-6 h-6 nx-text-muted hover:text-[#DD8B26]" />
                                   )}
                                 </button>
 
@@ -357,8 +357,8 @@ export function RoadmapView({
                                   className="text-left min-w-0 flex-1 group cursor-pointer"
                                 >
                                   <div
-                                    className={`text-sm sm:text-[15px] font-medium group-hover:text-[#10B981] transition-colors truncate ${
-                                      completed ? 'nx-text-muted line-through decoration-[#26272B]' : 'nx-text-primary'
+                                    className={`text-sm sm:text-[15px] font-medium group-hover:text-[#DD8B26] transition-colors truncate ${
+                                      completed ? 'nx-text-muted line-through decoration-[#2C2C2E]' : 'nx-text-primary'
                                     }`}
                                   >
                                     {lesson.title}
@@ -373,7 +373,7 @@ export function RoadmapView({
                                     {completed && (
                                       <>
                                         <span aria-hidden="true">·</span>
-                                        <span className="inline-flex items-center gap-1 nx-text-accent">
+                                        <span className="inline-flex items-center gap-1 nx-text-gold">
                                           <CheckCircle2 className="w-3 h-3" aria-hidden="true" />
                                           Completed
                                         </span>
@@ -387,7 +387,7 @@ export function RoadmapView({
                                 <button
                                   type="button"
                                   onClick={() => onOpenLesson(lesson.id)}
-                                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium nx-surface-elevated hover:border-[#10B981]/55 nx-text-primary transition-colors whitespace-nowrap cursor-pointer"
+                                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium nx-surface-elevated hover:border-[#DD8B26]/70 nx-text-primary transition-colors whitespace-nowrap cursor-pointer"
                                 >
                                   <span>{completed ? 'Review' : 'Open lesson'}</span>
                                   <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -479,7 +479,7 @@ export function RoadmapView({
               </button>
               <button
                 type="submit"
-                className="px-5 py-2 rounded-xl text-[#0E0F10] hover:brightness-105 text-sm font-semibold cursor-pointer"
+                className="px-5 py-2 rounded-xl text-[#121212] hover:brightness-105 text-sm font-semibold cursor-pointer"
                 style={{ backgroundColor: path.accentHex }}
               >
                 Create Module
@@ -573,7 +573,7 @@ export function RoadmapView({
               </button>
               <button
                 type="submit"
-                className="px-5 py-2 rounded-xl text-[#0E0F10] hover:brightness-105 text-sm font-semibold cursor-pointer"
+                className="px-5 py-2 rounded-xl text-[#121212] hover:brightness-105 text-sm font-semibold cursor-pointer"
                 style={{ backgroundColor: path.accentHex }}
               >
                 Add Lesson

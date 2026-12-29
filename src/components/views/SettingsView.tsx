@@ -60,7 +60,7 @@ export function SettingsView({
       </div>
 
       {notice && (
-        <div className="px-4 py-3 rounded-xl bg-[#10B981]/14 border border-[#10B981]/45 text-sm nx-text-accent font-medium">
+        <div className="px-4 py-3 rounded-xl bg-[#DD8B26]/15 border border-[#DD8B26]/55 text-sm nx-text-accent font-medium">
           {notice}
         </div>
       )}
@@ -79,7 +79,7 @@ export function SettingsView({
             }`}
           >
             <Moon className="w-4 h-4" aria-hidden="true" />
-            <span>Obsidian Dark</span>
+            <span>Mockingjay Dark</span>
           </button>
 
           <button
@@ -114,7 +114,7 @@ export function SettingsView({
             value={state.settings.dailyGoalMinutes}
             onChange={(e) => onUpdateDailyGoal(Number(e.target.value))}
             aria-label="Daily learning goal minutes"
-            className="flex-1 accent-[#10B981] cursor-pointer"
+            className="flex-1 accent-[#DD8B26] cursor-pointer"
           />
           <span className="font-mono tabular-nums text-base font-bold nx-text-primary w-24 text-right">
             {state.settings.dailyGoalMinutes} min
@@ -145,7 +145,7 @@ export function SettingsView({
             <span>Export JSON Backup</span>
           </button>
 
-          <label className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl nx-surface-elevated hover:border-[#10B981]/55 text-sm font-medium nx-text-primary cursor-pointer">
+          <label className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl nx-surface-elevated hover:border-[#DD8B26]/70 text-sm font-medium nx-text-primary cursor-pointer">
             <Upload className="w-4 h-4" aria-hidden="true" />
             <span>Import JSON</span>
             <input

@@ -16,6 +16,10 @@ export function loadNexoraState(fallback: NexoraState): NexoraState {
     if (!raw) return fallback;
     const parsed = JSON.parse(raw) as Partial<NexoraState>;
     if (!parsed || typeof parsed !== 'object') return fallback;
+    const rawBio = parsed.profile?.bio ?? fallback.profile.bio;
+    const rawMilestones = parsed.profile?.journeyMilestones ?? fallback.profile.journeyMilestones;
+    const rawProjects = parsed.projects ?? fallback.projects;
+    const rawBookmarks = parsed.bookmarks ?? fallback.bookmarks;
     return {
       ...fallback,
       ...parsed,
@@ -23,6 +27,16 @@ export function loadNexoraState(fallback: NexoraState): NexoraState {
         ...fallback.pathModules,
         ...(parsed.pathModules ?? {}),
       },
+      projects: rawProjects.map((p) =>
+        p.id === 'proj-1' && p.title === 'NEXORA Learning Hub Frontend'
+          ? { ...p, title: 'Mockingjay Learning Hub Frontend' }
+          : p
+      ),
+      bookmarks: rawBookmarks.map((b) =>
+        b.id === 'bm-5' && b.comment.includes('NEXORA')
+          ? { ...b, comment: b.comment.replace(/NEXORA/g, 'Mockingjay') }
+          : b
+      ),
       settings: {
         ...fallback.settings,
         ...(parsed.settings ?? {}),
@@ -30,6 +44,11 @@ export function loadNexoraState(fallback: NexoraState): NexoraState {
       profile: {
         ...fallback.profile,
         ...(parsed.profile ?? {}),
+        bio: rawBio.replace(/I built NEXORA/g, 'I built Mockingjay'),
+        journeyMilestones: rawMilestones.map((m) => ({
+          ...m,
+          title: m.title.replace(/NEXORA/g, 'Mockingjay'),
+        })),
         hobbies: (parsed.profile?.hobbies ?? fallback.profile.hobbies).filter(
           (hobby) => hobby.trim().toLowerCase() !== 'romance'
         ),

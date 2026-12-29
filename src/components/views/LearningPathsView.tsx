@@ -72,30 +72,30 @@ export function LearningPathsView({
             return (
               <div
                 key={path.id}
-                className="nx-surface rounded-2xl overflow-hidden flex flex-col hover:border-[#10B981]/55 transition-all"
+                className="nx-surface rounded-2xl overflow-hidden flex flex-col hover:border-[#DD8B26]/80 transition-all"
               >
                 <div className="relative h-48 w-full">
                   <MediaBanner
                     src={path.imageUrl}
                     alt={`${path.title} illustration`}
                     pathId={path.id}
-                    accentHex={path.accentHex}
+                    accentHex="#E5D854"
                     className="h-full w-full"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#17181B] via-[#17181B]/35 to-transparent" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#1A1A1A] via-[#1A1A1A]/35 to-transparent" />
                   <div className="absolute bottom-4 left-5 right-5 flex items-end justify-between gap-4">
                     <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-xl bg-[#0E0F10]/85 border border-[#26272B] flex items-center justify-center">
-                        <PathIcon pathId={path.id} className="w-5 h-5" style={{ color: path.accentHex }} />
+                      <div className="w-10 h-10 rounded-xl bg-[#121212]/85 border border-[#E5D854]/45 flex items-center justify-center">
+                        <PathIcon pathId={path.id} className="w-5 h-5 text-[#E5D854]" />
                       </div>
                       <div>
                         <h2 className="text-xl font-bold text-[#F4F4F5]">{path.title}</h2>
-                        <p className="text-xs text-[#A1A1AA] tabular-nums">
+                        <p className="text-xs text-[#B8B8BE] tabular-nums">
                           {stats.totalModules} modules · {stats.totalLessons} lessons
                         </p>
                       </div>
                     </div>
-                    <span className="text-lg font-mono font-bold text-[#F4F4F5] tabular-nums">
+                    <span className="text-lg font-mono font-bold text-[#E5D854] tabular-nums">
                       {stats.percent}%
                     </span>
                   </div>
@@ -105,10 +105,10 @@ export function LearningPathsView({
                   <p className="text-sm nx-text-secondary leading-relaxed">{path.description}</p>
 
                   <div className="space-y-2">
-                    <div className="h-2 rounded-full bg-[#26272B] overflow-hidden">
+                    <div className="h-2 rounded-full bg-[#2C2C2E] overflow-hidden">
                       <div
-                        className="h-full rounded-full transition-all duration-300"
-                        style={{ width: `${stats.percent}%`, backgroundColor: path.accentHex }}
+                        className="h-full rounded-full nx-progress-fill transition-all duration-300"
+                        style={{ width: `${stats.percent}%` }}
                       />
                     </div>
                     <div className="flex items-center justify-between text-xs nx-text-muted tabular-nums">
@@ -140,10 +140,7 @@ export function LearningPathsView({
                     <button
                       type="button"
                       onClick={() => onOpenPath(path.id)}
-                      className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold text-[#0E0F10] hover:brightness-105 transition-all cursor-pointer"
-                      style={{
-                        backgroundColor: path.accentHex,
-                      }}
+                      className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold nx-btn-primary transition-all cursor-pointer"
                     >
                       <span>Open roadmap</span>
                       <ArrowRight className="w-4 h-4" aria-hidden="true" />

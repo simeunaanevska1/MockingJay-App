@@ -36,11 +36,11 @@ export function TopBar({
         <button
           type="button"
           onClick={onOpenSearch}
-          className="flex items-center gap-2.5 w-full max-w-md h-10 px-3.5 rounded-xl nx-input text-sm nx-text-muted hover:border-[#10B981]/55 transition-colors cursor-pointer min-w-0"
+          className="flex items-center gap-2.5 w-full max-w-md h-10 px-3.5 rounded-xl nx-input text-sm nx-text-muted hover:border-[#DD8B26]/75 focus:border-[#DD8B26] focus:ring-2 focus:ring-[#DD8B26]/25 transition-colors cursor-pointer min-w-0"
         >
           <Search className="w-4 h-4 shrink-0" aria-hidden="true" />
           <span className="truncate flex-1 text-left">Search lessons, notes, resources, labs...</span>
-          <kbd className="hidden sm:inline-block text-[11px] font-mono px-1.5 py-0.5 rounded-md bg-[#26272B]/70 nx-text-muted shrink-0">
+          <kbd className="hidden sm:inline-block text-[11px] font-mono px-1.5 py-0.5 rounded-md bg-[#2C2C2E]/70 nx-text-muted shrink-0">
             Ctrl K
           </kbd>
         </button>
@@ -53,7 +53,7 @@ export function TopBar({
           onClick={onToggleTheme}
           aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
           title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-          className="w-9 h-9 rounded-xl nx-surface flex items-center justify-center nx-text-secondary hover:nx-text-primary hover:border-[#10B981]/55 transition-colors cursor-pointer"
+          className="w-9 h-9 rounded-xl nx-surface flex items-center justify-center nx-text-secondary hover:nx-text-primary hover:border-[#DD8B26]/70 transition-colors cursor-pointer"
         >
           {theme === 'dark' ? <Sun className="w-[18px] h-[18px]" /> : <Moon className="w-[18px] h-[18px]" />}
         </button>
@@ -63,7 +63,7 @@ export function TopBar({
           onClick={() => onNavigate('settings')}
           aria-label="Open settings"
           title="Settings"
-          className="w-9 h-9 rounded-xl nx-surface flex items-center justify-center nx-text-secondary hover:nx-text-primary hover:border-[#10B981]/55 transition-colors cursor-pointer"
+          className="w-9 h-9 rounded-xl nx-surface flex items-center justify-center nx-text-secondary hover:nx-text-primary hover:border-[#DD8B26]/70 transition-colors cursor-pointer"
         >
           <Settings className="w-[18px] h-[18px]" />
         </button>
@@ -73,7 +73,7 @@ export function TopBar({
           onClick={() => onNavigate('about')}
           aria-label="Open profile"
           title={userName}
-          className="w-9 h-9 rounded-full overflow-hidden border border-[#26272B] hover:border-[#10B981] transition-colors shrink-0 cursor-pointer bg-[#17181B]"
+          className="w-9 h-9 rounded-full overflow-hidden border border-[#2C2C2E] hover:border-[#DD8B26] transition-colors shrink-0 cursor-pointer bg-[#1A1A1A]"
         >
           <img
             src={avatarUrl}

@@ -214,7 +214,7 @@ export function ToolsView({
               }`}
             >
               <Icon
-                className={`w-4 h-4 ${active ? 'text-[#0E0F10]' : 'nx-text-secondary'}`}
+                className={`w-4 h-4 ${active ? 'text-[#121212]' : 'nx-text-secondary'}`}
                 aria-hidden="true"
               />
               <span>{t.label}</span>
@@ -272,12 +272,12 @@ export function ToolsView({
                       <span className="text-[11px] font-mono tabular-nums nx-text-muted">
                         {day.minutes}m
                       </span>
-                      <div className="w-full max-w-[44px] flex-1 bg-[#26272B]/55 rounded-xl flex items-end overflow-hidden">
+                      <div className="w-full max-w-[44px] flex-1 bg-[#2C2C2E]/65 rounded-xl flex items-end overflow-hidden">
                         <div
                           className="w-full rounded-xl transition-all duration-300"
                           style={{
                             height: `${pct}%`,
-                            backgroundColor: hitGoal ? '#10B981' : '#34D399',
+                            backgroundColor: hitGoal ? '#DD8B26' : '#B22626',
                           }}
                         />
                       </div>
@@ -302,10 +302,10 @@ export function ToolsView({
                           {st.percent}% ({st.completedLessons}/{st.totalLessons})
                         </span>
                       </div>
-                      <div className="h-2 rounded-full bg-[#26272B] overflow-hidden">
+                      <div className="h-2 rounded-full bg-[#2C2C2E] overflow-hidden">
                         <div
-                          className="h-full rounded-full"
-                          style={{ width: `${st.percent}%`, backgroundColor: p.accentHex }}
+                          className="h-full rounded-full nx-progress-fill"
+                          style={{ width: `${st.percent}%` }}
                         />
                       </div>
                     </div>
@@ -324,19 +324,19 @@ export function ToolsView({
                   key={a.title}
                   className={`p-4 rounded-xl border ${
                     a.unlocked
-                      ? 'bg-[#10B981]/12 border-[#10B981]/50'
+                      ? 'bg-[#E5D854]/12 border-[#E5D854]/50'
                       : 'nx-surface-elevated opacity-65'
                   } space-y-1.5`}
                 >
                   <div className="flex items-center gap-2">
                     <Award
-                      className={`w-4 h-4 ${a.unlocked ? 'nx-text-accent' : 'nx-text-muted'}`}
+                      className={`w-4 h-4 ${a.unlocked ? 'nx-text-gold' : 'nx-text-muted'}`}
                       aria-hidden="true"
                     />
                     <span className="text-sm font-semibold nx-text-primary">{a.title}</span>
                   </div>
                   <p className="text-xs nx-text-muted">{a.detail}</p>
-                  <p className={`text-[11px] font-medium pt-1 ${a.unlocked ? 'nx-text-accent' : 'nx-text-muted'}`}>
+                  <p className={`text-[11px] font-medium pt-1 ${a.unlocked ? 'nx-text-gold' : 'nx-text-muted'}`}>
                     {a.unlocked ? 'Unlocked' : 'In progress'}
                   </p>
                 </div>
@@ -685,7 +685,7 @@ export function ToolsView({
                         <Trash2 className="w-4 h-4" />
                       </button>
                     </div>
-                    <div className="flex items-center justify-between gap-3 px-4 py-2.5 rounded-xl bg-[#0E0F10] border border-[#26272B]">
+                    <div className="flex items-center justify-between gap-3 px-4 py-2.5 rounded-xl bg-[#121212] border border-[#2C2C2E]">
                       <code className="text-xs sm:text-sm font-mono text-[#F4F4F5] overflow-x-auto">
                         {cmd.command}
                       </code>
@@ -744,7 +744,7 @@ export function ToolsView({
                 <button
                   type="button"
                   onClick={() => setFlipped((f) => !f)}
-                  className="w-full min-h-[250px] p-8 rounded-2xl nx-surface hover:border-[#10B981]/55 transition-all flex flex-col items-center justify-center text-center gap-4 cursor-pointer"
+                  className="w-full min-h-[250px] p-8 rounded-2xl nx-surface hover:border-[#DD8B26]/70 transition-all flex flex-col items-center justify-center text-center gap-4 cursor-pointer"
                 >
                   <span className="text-xs font-medium nx-text-muted">
                     {activeCard.deck} · {flipped ? 'Answer' : 'Question (click to flip)'}
@@ -790,7 +790,7 @@ export function ToolsView({
                       onClick={() => onToggleFlashcardMastered(activeCard.id)}
                       className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold cursor-pointer ${
                         activeCard.mastered
-                          ? 'bg-[#10B981]/18 nx-text-accent border border-[#10B981]/50'
+                          ? 'bg-[#E5D854]/16 nx-text-gold border border-[#E5D854]/50'
                           : 'nx-btn-primary'
                       }`}
                     >
@@ -943,8 +943,8 @@ export function ToolsView({
                         aria-label={`Toggle goal ${goal.title}`}
                         className={`mt-0.5 w-6 h-6 rounded-full flex items-center justify-center shrink-0 cursor-pointer ${
                           goal.completed
-                            ? 'bg-[#10B981] text-[#0E0F10]'
-                            : 'border border-[#A1A1AA]/50 text-transparent hover:border-[#10B981]'
+                            ? 'bg-[#E5D854] text-[#121212]'
+                            : 'border border-[#A1A1AA]/50 text-transparent hover:border-[#DD8B26]'
                         }`}
                       >
                         <Check className="w-3.5 h-3.5 stroke-[2.75]" />
@@ -985,7 +985,7 @@ export function ToolsView({
                         const val = Number(e.target.value);
                         onUpdateGoal(goal.id, { progressPercent: val, completed: val === 100 });
                       }}
-                      className="flex-1 accent-[#10B981] cursor-pointer"
+                      className="flex-1 accent-[#DD8B26] cursor-pointer"
                     />
                     <span className="text-sm font-mono tabular-nums font-semibold nx-text-primary w-12 text-right">
                       {goal.progressPercent}%

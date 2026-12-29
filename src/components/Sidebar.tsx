@@ -1,7 +1,6 @@
 import {
   Bookmark,
   BookOpen,
-  BrainCircuit,
   Code2,
   Compass,
   FolderGit2,
@@ -26,6 +25,8 @@ interface SidebarProps {
   mobileOpen: boolean;
   onCloseMobile: () => void;
   overallPercent: number;
+  dueFlashcardsCount: number;
+  activeGoalsCount: number;
 }
 
 interface NavItemDef {
@@ -66,6 +67,8 @@ export function Sidebar({
   mobileOpen,
   onCloseMobile,
   overallPercent,
+  dueFlashcardsCount,
+  activeGoalsCount,
 }: SidebarProps) {
   const isActive = (item: NavItemDef) => {
     if (item.view === 'paths' && (activeView === 'paths' || activeView === 'roadmap' || activeView === 'lesson')) {
@@ -85,6 +88,12 @@ export function Sidebar({
       {items.map((item) => {
         const Icon = item.icon;
         const active = isActive(item);
+        const badgeCount =
+          item.id === 'revision'
+            ? dueFlashcardsCount
+            : item.id === 'goals'
+            ? activeGoalsCount
+            : 0;
         return (
           <button
             key={item.id}
@@ -96,14 +105,23 @@ export function Sidebar({
             className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all whitespace-nowrap cursor-pointer ${
               active
                 ? 'nx-btn-primary font-semibold shadow-sm'
-                : 'nx-text-secondary hover:bg-[#26272B]/55 hover:nx-text-primary'
+                : 'nx-text-secondary hover:bg-[#292929] hover:nx-text-primary'
             }`}
           >
             <Icon
-              className={`w-[18px] h-[18px] shrink-0 ${active ? 'text-[#0E0F10]' : 'nx-text-secondary'}`}
+              className={`w-[18px] h-[18px] shrink-0 ${active ? 'text-[#121212]' : 'nx-text-secondary'}`}
               aria-hidden="true"
             />
-            <span className="truncate">{item.label}</span>
+            <span className="truncate flex-1 text-left">{item.label}</span>
+            {badgeCount > 0 && (
+              <span
+                className={`px-1.5 py-0.5 min-w-[20px] rounded-md text-[11px] font-mono font-semibold text-center leading-none tabular-nums ${
+                  active ? 'bg-[#121212] text-[#DD8B26]' : 'bg-[#B22626] text-[#F4F4F5]'
+                }`}
+              >
+                {badgeCount}
+              </span>
+            )}
           </button>
         );
       })}
@@ -122,14 +140,18 @@ export function Sidebar({
           }}
           className="flex items-center gap-3 cursor-pointer whitespace-nowrap shrink-0"
         >
-          <div className="w-9 h-9 rounded-xl nx-btn-primary flex items-center justify-center shadow-sm">
-            <BrainCircuit className="w-5 h-5" aria-hidden="true" />
+          <div className="relative w-10 h-10 rounded-xl overflow-hidden bg-black border border-[#E5D854]/60 shrink-0 shadow-[0_0_12px_rgba(229,216,84,0.2)]">
+            <img
+              src="/assets/aistudio/Neon_Cybersecurity_Mockingjay_Emblem_b61da5c9.png"
+              alt="Mockingjay logo"
+              className="nx-logo-gold absolute left-1/2 -translate-x-1/2 -top-[3%] w-[144%] h-[144%] max-w-none pointer-events-none select-none"
+            />
           </div>
           <span
             className="text-lg font-bold tracking-tight nx-text-primary"
             style={{ fontFamily: 'var(--font-display)' }}
           >
-            NEXORA
+            Mockingjay
           </span>
         </button>
         <button
@@ -157,20 +179,20 @@ export function Sidebar({
             onNavigate('tools', 'stats');
             onCloseMobile();
           }}
-          className="w-full text-left p-3.5 rounded-xl nx-surface hover:border-[#10B981]/50 transition-colors cursor-pointer"
+          className="w-full text-left p-3.5 rounded-xl nx-surface hover:border-[#DD8B26]/60 transition-colors cursor-pointer"
         >
           <div className="flex items-center justify-between text-xs mb-2">
             <span className="font-medium nx-text-secondary flex items-center gap-1.5">
-              <Code2 className="w-3.5 h-3.5 nx-text-accent" aria-hidden="true" />
+              <Code2 className="w-3.5 h-3.5 nx-text-gold" aria-hidden="true" />
               Overall Progress
             </span>
-            <span className="font-mono tabular-nums font-semibold nx-text-primary">
+            <span className="font-mono tabular-nums font-semibold nx-text-gold">
               {overallPercent}%
             </span>
           </div>
-          <div className="h-1.5 rounded-full bg-[#26272B] overflow-hidden">
+          <div className="h-1.5 rounded-full bg-[#2C2C2E] overflow-hidden">
             <div
-              className="h-full rounded-full bg-[#10B981] transition-all duration-300"
+              className="h-full rounded-full nx-progress-fill transition-all duration-300"
               style={{ width: `${overallPercent}%` }}
             />
           </div>

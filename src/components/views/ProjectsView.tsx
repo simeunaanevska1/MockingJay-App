@@ -113,9 +113,9 @@ export function ProjectsView({ projects, onSaveProject, onDeleteProject }: Proje
   const statusColor = (status: ProjectStatus) => {
     switch (status) {
       case 'Completed':
-        return 'nx-text-accent';
+        return 'nx-text-gold';
       case 'In Progress':
-        return 'nx-text-info';
+        return 'nx-text-accent';
       case 'Planned':
         return 'nx-text-secondary';
       default:
@@ -196,12 +196,12 @@ export function ProjectsView({ projects, onSaveProject, onDeleteProject }: Proje
             <article
               key={proj.id}
               onClick={() => setSelected(proj)}
-              className="nx-surface rounded-2xl p-6 space-y-4 hover:border-[#10B981]/55 transition-all cursor-pointer flex flex-col justify-between"
+              className="nx-surface rounded-2xl p-6 space-y-4 hover:border-[#DD8B26]/70 transition-all cursor-pointer flex flex-col justify-between"
             >
               <div className="space-y-3">
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex items-center gap-2.5 text-xs nx-text-muted">
-                    <FolderGit2 className="w-4 h-4 nx-text-accent" aria-hidden="true" />
+                    <FolderGit2 className="w-4 h-4 nx-text-gold" aria-hidden="true" />
                     <span>{proj.category}</span>
                     <span aria-hidden="true">·</span>
                     <span className={`font-medium ${statusColor(proj.status)}`}>
@@ -306,7 +306,7 @@ export function ProjectsView({ projects, onSaveProject, onDeleteProject }: Proje
                   href={selected.repoUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 text-sm nx-text-info hover:underline"
+                  className="inline-flex items-center gap-1.5 text-sm nx-text-gold hover:underline"
                 >
                   <span>Open repository</span>
                   <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
@@ -428,7 +428,7 @@ export function ProjectsView({ projects, onSaveProject, onDeleteProject }: Proje
                 />
               </label>
 
-              <label className="flex items-center justify-center gap-2 h-10 mt-auto rounded-xl nx-surface-elevated border-dashed hover:border-[#10B981]/55 text-xs font-medium nx-text-secondary cursor-pointer px-3">
+              <label className="flex items-center justify-center gap-2 h-10 mt-auto rounded-xl nx-surface-elevated border-dashed hover:border-[#DD8B26]/70 text-xs font-medium nx-text-secondary cursor-pointer px-3">
                 <ImagePlus className="w-4 h-4 nx-text-accent shrink-0" aria-hidden="true" />
                 <span className="truncate">{editing.attachmentName || 'Attach screenshot'}</span>
                 <input

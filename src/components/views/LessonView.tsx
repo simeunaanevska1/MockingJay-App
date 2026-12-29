@@ -163,7 +163,7 @@ export function LessonView({
             onClick={() => onUpdateProgress(lesson.id, { completed: !completed })}
             className={`inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold transition-all whitespace-nowrap shrink-0 cursor-pointer ${
               completed
-                ? 'bg-[#10B981]/18 nx-text-accent border border-[#10B981]/50'
+                ? 'bg-[#E5D854]/16 nx-text-gold border border-[#E5D854]/50'
                 : 'nx-btn-primary'
             }`}
           >
@@ -208,7 +208,7 @@ export function LessonView({
         {/* Three Main Tabs: Lecture / My Notes / Practice */}
         <div className="pt-2">
           <div
-            className="inline-flex items-center gap-1 p-1 rounded-xl bg-[#26272B]/55"
+            className="inline-flex items-center gap-1 p-1 rounded-xl bg-[#2C2C2E]/55"
             role="tablist"
             aria-label="Lesson workspace tabs"
           >
@@ -267,8 +267,8 @@ export function LessonView({
                 <h2 className="text-lg font-bold nx-text-primary">{section.heading}</h2>
                 <p className="text-[15px] nx-text-secondary leading-relaxed">{section.body}</p>
                 {section.codeSnippet && (
-                  <div className="rounded-xl overflow-hidden border border-[#26272B] bg-[#0E0F10]">
-                    <div className="flex items-center justify-between px-4 py-2 border-b border-[#26272B] text-xs text-[#A1A1AA]">
+                  <div className="rounded-xl overflow-hidden border border-[#2C2C2E] bg-[#121212]">
+                    <div className="flex items-center justify-between px-4 py-2 border-b border-[#2C2C2E] text-xs text-[#A1A1AA]">
                       <span>{section.codeSnippet.caption || section.codeSnippet.language}</span>
                       <button
                         type="button"
@@ -315,10 +315,10 @@ export function LessonView({
             {lesson.videoTutorial && (
               <div className="nx-surface rounded-2xl p-5 space-y-3">
                 <div className="flex items-center gap-2 text-sm font-semibold nx-text-primary">
-                  <PlayCircle className="w-4 h-4 nx-text-accent" aria-hidden="true" />
+                  <PlayCircle className="w-4 h-4 nx-text-gold" aria-hidden="true" />
                   <span>Video Reference</span>
                 </div>
-                <div className="rounded-xl p-4 bg-[#0E0F10] border border-[#26272B] space-y-1.5">
+                <div className="rounded-xl p-4 bg-[#121212] border border-[#2C2C2E] space-y-1.5">
                   <p className="text-sm font-medium text-[#F4F4F5]">{lesson.videoTutorial.title}</p>
                   <p className="text-xs text-[#A1A1AA]">
                     {lesson.videoTutorial.channel} · {lesson.videoTutorial.duration}
@@ -327,7 +327,7 @@ export function LessonView({
                     href={lesson.videoTutorial.url}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1.5 pt-2 text-xs font-medium text-[#10B981] hover:underline"
+                    className="inline-flex items-center gap-1.5 pt-2 text-xs font-medium text-[#E5D854] hover:underline"
                   >
                     <span>Open external resource</span>
                     <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
@@ -341,7 +341,7 @@ export function LessonView({
               <button
                 type="button"
                 onClick={handleDownloadStudySheet}
-                className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#10B981]/14 hover:bg-[#10B981]/24 text-sm font-medium nx-text-accent transition-colors cursor-pointer"
+                className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-[#DD8B26]/14 hover:bg-[#DD8B26]/24 text-sm font-medium nx-text-accent transition-colors cursor-pointer"
               >
                 <Download className="w-4 h-4" aria-hidden="true" />
                 <span>Download Study Sheet</span>
@@ -378,7 +378,7 @@ export function LessonView({
               <button
                 type="button"
                 onClick={handleSyncToLibrary}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl nx-surface-elevated hover:border-[#10B981]/55 text-xs font-medium nx-text-primary cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl nx-surface-elevated hover:border-[#DD8B26]/70 text-xs font-medium nx-text-primary cursor-pointer"
               >
                 <NotebookPen className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Copy to My Notes</span>
@@ -424,11 +424,11 @@ export function LessonView({
                       className="mt-0.5 shrink-0 cursor-pointer"
                     >
                       {done ? (
-                        <span className="w-5 h-5 rounded-full bg-[#10B981] text-[#0E0F10] flex items-center justify-center">
+                        <span className="w-5 h-5 rounded-full bg-[#E5D854] text-[#121212] flex items-center justify-center">
                           <Check className="w-3.5 h-3.5 stroke-[2.75]" />
                         </span>
                       ) : (
-                        <Circle className="w-5 h-5 nx-text-muted hover:text-[#10B981]" />
+                        <Circle className="w-5 h-5 nx-text-muted hover:text-[#DD8B26]" />
                       )}
                     </button>
                     <div className="space-y-2 flex-1 min-w-0">
@@ -437,7 +437,7 @@ export function LessonView({
                       </p>
                       <p className="text-sm nx-text-secondary">{task.instructions}</p>
                       {task.commandHint && (
-                        <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#0E0F10] border border-[#26272B] text-xs font-mono text-[#F4F4F5] max-w-full overflow-x-auto">
+                        <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#121212] border border-[#2C2C2E] text-xs font-mono text-[#F4F4F5] max-w-full overflow-x-auto">
                           <code>{task.commandHint}</code>
                           <button
                             type="button"
@@ -470,7 +470,7 @@ export function LessonView({
             <div className="flex items-center justify-between gap-4">
               <h2 className="text-lg font-bold nx-text-primary">Knowledge Check Quiz</h2>
               {quizSubmitted && (
-                <span className="text-sm font-mono font-semibold nx-text-accent tabular-nums">
+                <span className="text-sm font-mono font-semibold nx-text-gold tabular-nums">
                   Score: {quizCorrectCount}/{lesson.quiz.length}
                 </span>
               )}
@@ -492,12 +492,12 @@ export function LessonView({
                       {q.options.map((opt, oIdx) => {
                         const isPicked = chosen === oIdx;
                         const isRight = oIdx === q.correctIndex;
-                        let styleClass = 'nx-surface-elevated nx-text-secondary hover:border-[#10B981]/50';
+                        let styleClass = 'nx-surface-elevated nx-text-secondary hover:border-[#DD8B26]/65';
                         if (quizSubmitted) {
-                          if (isRight) styleClass = 'bg-[#10B981]/18 border border-[#10B981]/60 nx-text-primary';
-                          else if (isPicked) styleClass = 'bg-rose-500/15 border border-rose-400/50 nx-text-primary';
+                          if (isRight) styleClass = 'bg-[#E5D854]/16 border border-[#E5D854]/60 nx-text-primary';
+                          else if (isPicked) styleClass = 'bg-[#B22626]/20 border border-[#B22626]/70 nx-text-primary';
                         } else if (isPicked) {
-                          styleClass = 'bg-[#10B981]/16 border border-[#10B981] nx-text-primary';
+                          styleClass = 'bg-[#DD8B26]/16 border border-[#DD8B26] nx-text-primary';
                         }
                         return (
                           <button
@@ -564,7 +564,7 @@ export function LessonView({
           <button
             type="button"
             onClick={handleSaveLearned}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#10B981]/14 hover:bg-[#10B981]/24 text-xs font-semibold nx-text-accent cursor-pointer whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#DD8B26]/14 hover:bg-[#DD8B26]/24 text-xs font-semibold nx-text-accent cursor-pointer whitespace-nowrap shrink-0"
           >
             <Save className="w-3.5 h-3.5" aria-hidden="true" />
             <span>Save Summary</span>
