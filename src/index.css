@@ -162,10 +162,6 @@
   background: linear-gradient(90deg, #B22626 0%, #DD8B26 100%);
 }
 
-.nx-logo-gold {
-  filter: sepia(1) saturate(2.8) hue-rotate(14deg) brightness(1.12);
-}
-
 .nx-hero-ember {
   filter: sepia(1) saturate(2.3) hue-rotate(-14deg) brightness(0.82);
 }

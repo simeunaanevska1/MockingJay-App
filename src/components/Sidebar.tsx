@@ -140,11 +140,11 @@ export function Sidebar({
           }}
           className="flex items-center gap-3 cursor-pointer whitespace-nowrap shrink-0"
         >
-          <div className="relative w-10 h-10 rounded-xl overflow-hidden bg-black border border-[#E5D854]/60 shrink-0 shadow-[0_0_12px_rgba(229,216,84,0.2)]">
+          <div className="relative w-10 h-10 rounded-xl overflow-hidden bg-[#121212] border border-[#E5D854]/60 shrink-0 shadow-[0_0_12px_rgba(229,216,84,0.25)]">
             <img
-              src="/assets/aistudio/Neon_Cybersecurity_Mockingjay_Emblem_b61da5c9.png"
+              src="/assets/aistudio/mockingjay_gold_bird_logo.png"
               alt="Mockingjay logo"
-              className="nx-logo-gold absolute left-1/2 -translate-x-1/2 -top-[3%] w-[144%] h-[144%] max-w-none pointer-events-none select-none"
+              className="w-full h-full object-cover pointer-events-none select-none"
             />
           </div>
           <span
