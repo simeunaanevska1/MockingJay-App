@@ -21,6 +21,7 @@ import type {
   FlashcardItem,
   GlossaryTerm,
   JournalEntry,
+  LearningPath,
   LessonUserState,
   Module,
   NexoraState,
@@ -87,6 +88,19 @@ function getBasePath(uid: string) {
   return `users/${uid}`;
 }
 
+function sanitizeCustomPaths(paths?: LearningPath[]): Array<Record<string, unknown>> {
+  if (!Array.isArray(paths)) return [];
+  return paths.slice(0, 30).map((p) => ({
+    id: sanitizeId(p.id, 'path'),
+    title: cap(p.title.trim() || 'Untitled Path', 120),
+    shortTitle: cap(p.shortTitle?.trim() || p.title.trim() || 'Path', 60),
+    description: cap(p.description, 600),
+    accentHex: cap(p.accentHex || '#E0A44D', 16),
+    accentName: cap(p.accentName || 'Soft Gold', 40),
+    imageUrl: safeRemoteUrl(p.imageUrl, 2048) ?? '',
+  }));
+}
+
 function buildSettingsPayload(
   uid: string,
   settings: AppSettings,
@@ -94,7 +108,9 @@ function buildSettingsPayload(
   deletedModuleIds: string[],
   deletedLessonIds: string[],
   lastVisitedLessonId: string | undefined,
-  existingCreatedAt?: Timestamp
+  existingCreatedAt?: Timestamp,
+  customPaths: LearningPath[] = [],
+  deletedPathIds: string[] = []
 ) {
   return stripUndefined({
     ownerId: uid,
@@ -112,6 +128,8 @@ function buildSettingsPayload(
     lastVisitedLessonId: lastVisitedLessonId ? sanitizeId(lastVisitedLessonId, 'lesson') : undefined,
     deletedModuleIds: safeStringArray(deletedModuleIds, 200, 128),
     deletedLessonIds: safeStringArray(deletedLessonIds, 500, 128),
+    customPaths: sanitizeCustomPaths(customPaths),
+    deletedPathIds: safeStringArray(deletedPathIds, 50, 128),
     createdAt: existingCreatedAt ?? serverTimestamp(),
     updatedAt: serverTimestamp(),
   });
@@ -461,6 +479,8 @@ export interface LoadedPrivateWorkspace {
   hasCloudData: boolean;
   deletedModuleIds: string[];
   deletedLessonIds: string[];
+  customPaths: LearningPath[];
+  deletedPathIds: string[];
 }
 
 function buildDefaultPrivateProfile(displayName: string | null, photoURL: string | null): UserProfile {
@@ -515,11 +535,18 @@ function baseCurriculumModules(): Record<PathId, Module[]> {
 function mergeModulesWithCloud(
   customModules: Array<{ id: string; data: Record<string, unknown> }>,
   deletedModuleIds: string[],
-  deletedLessonIds: string[]
+  deletedLessonIds: string[],
+  customPaths: LearningPath[] = []
 ): Record<PathId, Module[]> {
   const deletedModSet = new Set(deletedModuleIds);
   const deletedLessonSet = new Set(deletedLessonIds);
   const base = baseCurriculumModules();
+
+  for (const cp of customPaths) {
+    if (!base[cp.id]) {
+      base[cp.id] = [];
+    }
+  }
 
   for (const pathId of Object.keys(base) as PathId[]) {
     base[pathId] = base[pathId]
@@ -608,6 +635,8 @@ export async function loadPrivateWorkspace(
 
   let deletedModuleIds: string[] = [];
   let deletedLessonIds: string[] = [];
+  let customPaths: LearningPath[] = [];
+  let deletedPathIds: string[] = [];
   let collections: string[] = ['General', 'Documentation', 'Security', 'Cloud'];
   let lastVisitedLessonId: string | undefined;
   let settings = buildDefaultSettings(preferredTheme);
@@ -636,6 +665,21 @@ export async function loadPrivateWorkspace(
     }
     if (Array.isArray(d.deletedLessonIds)) {
       deletedLessonIds = d.deletedLessonIds.map(String);
+    }
+    if (Array.isArray(d.customPaths)) {
+      customPaths = (d.customPaths as Array<Record<string, unknown>>).map((cp) => ({
+        id: String(cp.id ?? ''),
+        title: String(cp.title ?? 'Learning Path'),
+        shortTitle: String(cp.shortTitle ?? cp.title ?? 'Path'),
+        description: String(cp.description ?? ''),
+        accentHex: String(cp.accentHex ?? '#E0A44D'),
+        accentName: String(cp.accentName ?? 'Soft Gold'),
+        imageUrl: String(cp.imageUrl ?? ''),
+        modules: [],
+      })).filter((cp) => Boolean(cp.id));
+    }
+    if (Array.isArray(d.deletedPathIds)) {
+      deletedPathIds = d.deletedPathIds.map(String);
     }
   }
 
@@ -792,7 +836,12 @@ export async function loadPrivateWorkspace(
     timestamp: String(a.data.timestamp ?? ''),
   }));
 
-  const pathModules = mergeModulesWithCloud(customModuleDocs, deletedModuleIds, deletedLessonIds);
+  const pathModules = mergeModulesWithCloud(
+    customModuleDocs,
+    deletedModuleIds,
+    deletedLessonIds,
+    customPaths
+  );
 
   const hasCloudData =
     settingsSnap.exists() ||
@@ -828,10 +877,14 @@ export async function loadPrivateWorkspace(
       settings,
       recentActivity,
       lastVisitedLessonId,
+      customPaths,
+      deletedPathIds,
     },
     hasCloudData,
     deletedModuleIds,
     deletedLessonIds,
+    customPaths,
+    deletedPathIds,
   };
 }
 
@@ -842,7 +895,9 @@ export async function saveSettingsDoc(
   collections: string[],
   deletedModuleIds: string[],
   deletedLessonIds: string[],
-  lastVisitedLessonId?: string
+  lastVisitedLessonId?: string,
+  customPaths: LearningPath[] = [],
+  deletedPathIds: string[] = []
 ) {
   const path = `${getBasePath(uid)}/meta/settings`;
   await upsertDocWithCreatedAt(path, (createdAt) =>
@@ -853,7 +908,9 @@ export async function saveSettingsDoc(
       deletedModuleIds,
       deletedLessonIds,
       lastVisitedLessonId,
-      createdAt
+      createdAt,
+      customPaths,
+      deletedPathIds
     )
   );
 }
@@ -1007,7 +1064,9 @@ export async function uploadWorkspaceToCloud(
         deletedModuleIds,
         deletedLessonIds,
         state.lastVisitedLessonId,
-        createdAtCache.get(`${base}/meta/settings`)
+        createdAtCache.get(`${base}/meta/settings`),
+        state.customPaths ?? [],
+        state.deletedPathIds ?? []
       ),
     },
     {

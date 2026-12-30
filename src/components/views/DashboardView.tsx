@@ -9,7 +9,6 @@ import {
   Plus,
   Target,
 } from 'lucide-react';
-import { LEARNING_PATHS } from '../../data/curriculum';
 import { MediaBanner } from '../MediaBanner';
 import { PathIcon } from '../PathIcon';
 import {
@@ -18,10 +17,11 @@ import {
   getGlobalProgress,
   getPathProgress,
 } from '../../utils/progress';
-import type { NexoraState, PathId, ToolsTab, ViewRoute } from '../../types/nexora';
+import type { LearningPath, NexoraState, PathId, ToolsTab, ViewRoute } from '../../types/nexora';
 
 interface DashboardViewProps {
   state: NexoraState;
+  paths: LearningPath[];
   onOpenPath: (pathId: PathId) => void;
   onOpenLesson: (lessonId: string) => void;
   onNavigate: (view: ViewRoute, toolsTab?: ToolsTab) => void;
@@ -30,14 +30,15 @@ interface DashboardViewProps {
 
 export function DashboardView({
   state,
+  paths,
   onOpenPath,
   onOpenLesson,
   onNavigate,
   onLogStudyMinutes,
 }: DashboardViewProps) {
-  const globalProgress = getGlobalProgress(state.lessonProgress, state.pathModules);
+  const globalProgress = getGlobalProgress(state.lessonProgress, state.pathModules, paths);
   const lastLesson = state.lastVisitedLessonId
-    ? findLessonContext(state.lastVisitedLessonId, state.pathModules)
+    ? findLessonContext(state.lastVisitedLessonId, state.pathModules, paths)
     : null;
 
   const dailyPct = Math.min(
@@ -202,7 +203,7 @@ export function DashboardView({
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-          {LEARNING_PATHS.map((path) => {
+          {paths.map((path) => {
             const stats = getPathProgress(path, state.lessonProgress, state.pathModules[path.id]);
             return (
               <button

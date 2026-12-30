@@ -9,9 +9,8 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
-import { LEARNING_PATHS } from '../../data/curriculum';
 import { formatShortDate, generateId } from '../../utils/progress';
-import type { Module, NoteCategory, NoteItem, PathId } from '../../types/nexora';
+import type { LearningPath, Module, NoteCategory, NoteItem, PathId } from '../../types/nexora';
 
 const NOTE_CATEGORIES: NoteCategory[] = [
   'Networking',
@@ -26,13 +25,14 @@ const NOTE_CATEGORIES: NoteCategory[] = [
 
 interface NotesViewProps {
   notes: NoteItem[];
+  paths: LearningPath[];
   pathModules: Record<PathId, Module[]>;
   onSaveNote: (note: NoteItem) => void;
   onDeleteNote: (noteId: string) => void;
   onOpenLesson: (lessonId: string) => void;
 }
 
-export function NotesView({ notes, pathModules, onSaveNote, onDeleteNote, onOpenLesson }: NotesViewProps) {
+export function NotesView({ notes, paths, pathModules, onSaveNote, onDeleteNote, onOpenLesson }: NotesViewProps) {
   const [query, setQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<'All' | NoteCategory>('All');
   const [activeNoteId, setActiveNoteId] = useState<string | null>(notes[0]?.id ?? null);
@@ -113,7 +113,7 @@ export function NotesView({ notes, pathModules, onSaveNote, onDeleteNote, onOpen
 
   const getLinkedLabel = (note: NoteItem): string | null => {
     if (!note.linkedPathId) return null;
-    const p = LEARNING_PATHS.find((item) => item.id === note.linkedPathId);
+    const p = paths.find((item) => item.id === note.linkedPathId);
     if (!p) return null;
     const m = (pathModules[p.id] ?? []).find((item) => item.id === note.linkedModuleId);
     const l = m?.lessons.find((item) => item.id === note.linkedLessonId);
@@ -434,7 +434,7 @@ export function NotesView({ notes, pathModules, onSaveNote, onDeleteNote, onOpen
                   className="w-full h-9 px-2.5 rounded-lg nx-input text-xs font-normal"
                 >
                   <option value="">None</option>
-                  {LEARNING_PATHS.map((p) => (
+                  {paths.map((p) => (
                     <option key={p.id} value={p.id}>{p.shortTitle}</option>
                   ))}
                 </select>

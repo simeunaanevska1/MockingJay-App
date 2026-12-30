@@ -8,6 +8,20 @@ import type {
   ProgressStatus,
 } from '../types/nexora';
 
+export function getActiveLearningPaths(
+  customPaths?: LearningPath[],
+  deletedPathIds?: string[]
+): LearningPath[] {
+  const deletedSet = new Set(deletedPathIds ?? []);
+  const out: LearningPath[] = LEARNING_PATHS.filter((p) => !deletedSet.has(p.id));
+  for (const cp of customPaths ?? []) {
+    if (!deletedSet.has(cp.id) && !out.some((p) => p.id === cp.id)) {
+      out.push(cp);
+    }
+  }
+  return out;
+}
+
 export function getModuleProgress(
   mod: Module,
   lessonProgress: Record<string, LessonUserState>
@@ -67,10 +81,11 @@ export function getPathProgress(
 }
 
 export function getAllLessons(
-  pathModules?: Record<PathId, Module[]>
+  pathModules?: Record<PathId, Module[]>,
+  paths: LearningPath[] = LEARNING_PATHS
 ): { lesson: Lesson; module: Module; path: LearningPath }[] {
   const rows: { lesson: Lesson; module: Module; path: LearningPath }[] = [];
-  for (const path of LEARNING_PATHS) {
+  for (const path of paths) {
     const mods = pathModules?.[path.id] ?? path.modules;
     for (const module of mods) {
       for (const lesson of module.lessons) {
@@ -83,9 +98,10 @@ export function getAllLessons(
 
 export function findLessonContext(
   lessonId: string,
-  pathModules?: Record<PathId, Module[]>
+  pathModules?: Record<PathId, Module[]>,
+  paths: LearningPath[] = LEARNING_PATHS
 ): { lesson: Lesson; module: Module; path: LearningPath; prev?: Lesson; next?: Lesson } | null {
-  const all = getAllLessons(pathModules);
+  const all = getAllLessons(pathModules, paths);
   const idx = all.findIndex((item) => item.lesson.id === lessonId);
   if (idx === -1) return null;
   const current = all[idx];
@@ -94,19 +110,23 @@ export function findLessonContext(
   return { ...current, prev, next };
 }
 
-export function getPathById(pathId: PathId): LearningPath | undefined {
-  return LEARNING_PATHS.find((p) => p.id === pathId);
+export function getPathById(
+  pathId: PathId,
+  paths: LearningPath[] = LEARNING_PATHS
+): LearningPath | undefined {
+  return paths.find((p) => p.id === pathId);
 }
 
 export function getGlobalProgress(
   lessonProgress: Record<string, LessonUserState>,
-  pathModules?: Record<PathId, Module[]>
+  pathModules?: Record<PathId, Module[]>,
+  paths: LearningPath[] = LEARNING_PATHS
 ) {
   let completedLessons = 0;
   let totalLessons = 0;
   let completedModules = 0;
   let totalModules = 0;
-  for (const path of LEARNING_PATHS) {
+  for (const path of paths) {
     const pp = getPathProgress(path, lessonProgress, pathModules?.[path.id]);
     completedLessons += pp.completedLessons;
     totalLessons += pp.totalLessons;

@@ -11,12 +11,13 @@ import {
   X,
 } from 'lucide-react';
 import { getAllLessons } from '../utils/progress';
-import type { NexoraState, ToolsTab, ViewRoute } from '../types/nexora';
+import type { LearningPath, NexoraState, ToolsTab, ViewRoute } from '../types/nexora';
 
 interface GlobalSearchModalProps {
   open: boolean;
   onClose: () => void;
   state: NexoraState;
+  paths: LearningPath[];
   onSelectLesson: (lessonId: string) => void;
   onNavigate: (view: ViewRoute, toolsTab?: ToolsTab) => void;
 }
@@ -34,6 +35,7 @@ export function GlobalSearchModal({
   open,
   onClose,
   state,
+  paths,
   onSelectLesson,
   onNavigate,
 }: GlobalSearchModalProps) {
@@ -56,7 +58,7 @@ export function GlobalSearchModal({
     return () => window.removeEventListener('keydown', onKey);
   }, [open, onClose]);
 
-  const allLessons = useMemo(() => getAllLessons(state.pathModules), [state.pathModules]);
+  const allLessons = useMemo(() => getAllLessons(state.pathModules, paths), [state.pathModules, paths]);
 
   const results = useMemo<SearchResult[]>(() => {
     const q = query.trim().toLowerCase();

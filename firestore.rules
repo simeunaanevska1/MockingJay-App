@@ -60,7 +60,7 @@ service cloud.firestore {
     }
 
     function isValidPathId(val) {
-      return val in ['cybersecurity', 'cloud', 'devops', 'programming'];
+      return isValidId(val);
     }
 
     function hasValidTimestampsOnCreate(data) {
@@ -99,6 +99,8 @@ service cloud.firestore {
         && isOptionalString(data, 'lastVisitedLessonId', 128)
         && isStringArray(data.deletedModuleIds, 200)
         && isStringArray(data.deletedLessonIds, 500)
+        && (!('customPaths' in data) || isMapArray(data.customPaths, 30))
+        && (!('deletedPathIds' in data) || isStringArray(data.deletedPathIds, 50))
         && data.createdAt is timestamp
         && data.updatedAt is timestamp;
     }
@@ -365,7 +367,7 @@ service cloud.firestore {
             'ownerId', 'theme', 'dailyGoalMinutes', 'todayMinutesLogged',
             'streakDays', 'lastStudyDate', 'weeklyMinutes', 'collections',
             'lastVisitedLessonId', 'deletedModuleIds', 'deletedLessonIds',
-            'createdAt', 'updatedAt'
+            'customPaths', 'deletedPathIds', 'createdAt', 'updatedAt'
           ])
           && hasValidTimestampsOnCreate(incoming());
         allow update: if isPrivateOwner(userId)
@@ -377,7 +379,7 @@ service cloud.firestore {
             'theme', 'dailyGoalMinutes', 'todayMinutesLogged', 'streakDays',
             'lastStudyDate', 'weeklyMinutes', 'collections',
             'lastVisitedLessonId', 'deletedModuleIds', 'deletedLessonIds',
-            'updatedAt'
+            'customPaths', 'deletedPathIds', 'updatedAt'
           ]);
         allow delete: if isPrivateOwner(userId) && isValidId(userId);
       }

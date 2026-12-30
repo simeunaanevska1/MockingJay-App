@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import { Box, Cloud, Code2, ShieldCheck } from 'lucide-react';
+import { Box, Cloud, Code2, Compass, ShieldCheck } from 'lucide-react';
 import type { PathId } from '../types/nexora';
 
 interface PathIconProps {
@@ -18,5 +18,7 @@ export function PathIcon({ pathId, className = 'w-5 h-5', style }: PathIconProps
       return <Box className={className} style={style} aria-hidden="true" />;
     case 'programming':
       return <Code2 className={className} style={style} aria-hidden="true" />;
+    default:
+      return <Compass className={className} style={style} aria-hidden="true" />;
   }
 }

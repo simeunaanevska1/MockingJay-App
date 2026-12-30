@@ -17,6 +17,7 @@ import {
   Layers,
 } from 'lucide-react';
 import { MockingjayLogo } from './MockingjayLogo';
+import { useAuth } from '../contexts/AuthContext';
 import type { ToolsTab, ViewRoute } from '../types/nexora';
 
 interface SidebarProps {
@@ -71,6 +72,10 @@ export function Sidebar({
   dueFlashcardsCount,
   activeGoalsCount,
 }: SidebarProps) {
+  const { user, authReady } = useAuth();
+  const visibleMenuItems =
+    authReady && user ? MENU_ITEMS.filter((item) => item.id !== 'home') : MENU_ITEMS;
+
   const isActive = (item: NavItemDef) => {
     if (item.view === 'paths' && (activeView === 'paths' || activeView === 'roadmap' || activeView === 'lesson')) {
       return true;
@@ -161,7 +166,7 @@ export function Sidebar({
 
       {/* Scrollable Navigation */}
       <nav className="flex-1 overflow-y-auto px-3 py-5 space-y-6" aria-label="Main navigation">
-        {renderNavGroup('Menu', MENU_ITEMS)}
+        {renderNavGroup('Menu', visibleMenuItems)}
         {renderNavGroup('Learning Tools', TOOL_ITEMS)}
         {renderNavGroup('Account', ACCOUNT_ITEMS)}
       </nav>

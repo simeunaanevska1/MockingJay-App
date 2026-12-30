@@ -44,6 +44,12 @@
         "deletedLessonIds": {
           "type": "array"
         },
+        "customPaths": {
+          "type": "array"
+        },
+        "deletedPathIds": {
+          "type": "array"
+        },
         "createdAt": {
           "type": "string",
           "format": "date-time"

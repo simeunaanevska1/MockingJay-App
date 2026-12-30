@@ -11,13 +11,13 @@ import {
   Search,
   Trash2,
 } from 'lucide-react';
-import { LEARNING_PATHS } from '../../data/curriculum';
 import { formatShortDate, generateId, getGlobalProgress, getPathProgress } from '../../utils/progress';
 import type {
   CommandSnippet,
   FlashcardItem,
   GlossaryTerm,
   JournalEntry,
+  LearningPath,
   NexoraState,
   StudyGoal,
   ToolsTab,
@@ -26,6 +26,7 @@ import type {
 interface ToolsViewProps {
   activeTab: ToolsTab;
   state: NexoraState;
+  paths: LearningPath[];
   onAddJournal: (entry: JournalEntry) => void;
   onDeleteJournal: (id: string) => void;
   onAddGlossary: (term: GlossaryTerm) => void;
@@ -70,6 +71,7 @@ const TOOL_META: Record<ToolsTab, { title: string; subtitle: string }> = {
 export function ToolsView({
   activeTab,
   state,
+  paths,
   onAddJournal,
   onDeleteJournal,
   onAddGlossary,
@@ -119,7 +121,7 @@ export function ToolsView({
   const [gCat, setGCat] = useState('Cybersecurity');
   const [gDate, setGDate] = useState('2027-01-31');
 
-  const globalProg = getGlobalProgress(state.lessonProgress, state.pathModules);
+  const globalProg = getGlobalProgress(state.lessonProgress, state.pathModules, paths);
   const maxWeekMin = Math.max(60, ...state.settings.weeklyMinutes.map((w) => w.minutes));
   const totalWeekMin = state.settings.weeklyMinutes.reduce((sum, w) => sum + w.minutes, 0);
 
@@ -273,7 +275,7 @@ export function ToolsView({
             <section className="lg:col-span-5 nx-surface rounded-2xl p-6 space-y-5">
               <h2 className="text-lg font-bold nx-text-primary">Progress by Path</h2>
               <div className="space-y-4">
-                {LEARNING_PATHS.map((p) => {
+                {paths.map((p) => {
                   const st = getPathProgress(p, state.lessonProgress, state.pathModules[p.id]);
                   return (
                     <div key={p.id} className="space-y-1.5">

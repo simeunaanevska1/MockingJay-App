@@ -50,6 +50,7 @@ import {
 import {
   findLessonContext,
   generateId,
+  getActiveLearningPaths,
   getGlobalProgress,
   getPathById,
 } from './utils/progress';
@@ -120,6 +121,7 @@ export default function App() {
     let cancelled = false;
     setCloudLoading(true);
     setSyncError(null);
+    setActiveView((prev) => (prev === 'home' ? 'dashboard' : prev));
 
     const preferredTheme = state.settings.theme;
     void loadPrivateWorkspace(user.uid, user.displayName, user.photoURL, preferredTheme)
@@ -193,7 +195,9 @@ export default function App() {
     uid: string,
     nextSettings: AppSettings,
     nextCollections: string[],
-    nextLastVisitedLessonId?: string
+    nextLastVisitedLessonId?: string,
+    nextCustomPaths?: LearningPath[],
+    nextDeletedPathIds?: string[]
   ) => {
     void saveSettingsDoc(
       uid,
@@ -201,7 +205,9 @@ export default function App() {
       nextCollections,
       deletedModuleIdsRef.current,
       deletedLessonIdsRef.current,
-      nextLastVisitedLessonId
+      nextLastVisitedLessonId,
+      nextCustomPaths ?? state.customPaths ?? [],
+      nextDeletedPathIds ?? state.deletedPathIds ?? []
     ).catch((error) => {
       const msg = error instanceof Error ? error.message : '';
       if (msg.includes('Quota exceeded')) {
@@ -212,9 +218,14 @@ export default function App() {
     });
   };
 
+  const activePaths = useMemo(
+    () => getActiveLearningPaths(state.customPaths, state.deletedPathIds),
+    [state.customPaths, state.deletedPathIds]
+  );
+
   const globalProgress = useMemo(
-    () => getGlobalProgress(state.lessonProgress, state.pathModules),
-    [state.lessonProgress, state.pathModules]
+    () => getGlobalProgress(state.lessonProgress, state.pathModules, activePaths),
+    [state.lessonProgress, state.pathModules, activePaths]
   );
 
   const navigate = (view: ViewRoute, toolsTab?: ToolsTab) => {
@@ -229,7 +240,7 @@ export default function App() {
   };
 
   const openLesson = (lessonId: string) => {
-    const ctx = findLessonContext(lessonId, state.pathModules);
+    const ctx = findLessonContext(lessonId, state.pathModules, activePaths);
     if (!ctx) return;
     setSelectedPathId(ctx.path.id);
     setSelectedLessonId(lessonId);
@@ -278,7 +289,9 @@ export default function App() {
           state.collections,
           deletedModuleIdsRef.current,
           deletedLessonIdsRef.current,
-          lessonId
+          lessonId,
+          state.customPaths ?? [],
+          state.deletedPathIds ?? []
         ),
       ]);
     });
@@ -531,7 +544,9 @@ export default function App() {
           deletedLessonIdsRef.current,
           removedLessonIds.includes(state.lastVisitedLessonId ?? '')
             ? undefined
-            : state.lastVisitedLessonId
+            : state.lastVisitedLessonId,
+          state.customPaths ?? [],
+          state.deletedPathIds ?? []
         ),
       ]);
     });
@@ -591,7 +606,9 @@ export default function App() {
           state.collections,
           deletedModuleIdsRef.current,
           deletedLessonIdsRef.current,
-          state.lastVisitedLessonId === lessonId ? undefined : state.lastVisitedLessonId
+          state.lastVisitedLessonId === lessonId ? undefined : state.lastVisitedLessonId,
+          state.customPaths ?? [],
+          state.deletedPathIds ?? []
         ),
       ]);
     });
@@ -680,8 +697,82 @@ export default function App() {
     setState(SEED_STATE);
   };
 
-  const activePath = getPathById(selectedPathId);
-  const activeLessonCtx = findLessonContext(selectedLessonId, state.pathModules);
+  const addLearningPath = (path: LearningPath) => {
+    const nextCustomPaths = [...(state.customPaths ?? []), path];
+    setState((prev) => ({
+      ...prev,
+      customPaths: nextCustomPaths,
+      pathModules: {
+        ...prev.pathModules,
+        [path.id]: [],
+      },
+    }));
+    runCloud((uid) =>
+      Promise.resolve(
+        persistSettings(
+          uid,
+          state.settings,
+          state.collections,
+          state.lastVisitedLessonId,
+          nextCustomPaths,
+          state.deletedPathIds ?? []
+        )
+      )
+    );
+  };
+
+  const deleteLearningPath = (pathId: PathId) => {
+    const modsToRemove = state.pathModules[pathId] ?? [];
+    const removedLessonIds = modsToRemove.flatMap((m) => m.lessons.map((l) => l.id));
+    const nextCustomPaths = (state.customPaths ?? []).filter((p) => p.id !== pathId);
+    const nextDeletedPathIds = Array.from(new Set([...(state.deletedPathIds ?? []), pathId]));
+    const removedLessonSet = new Set(removedLessonIds);
+
+    setState((prev) => {
+      const nextModules = { ...prev.pathModules };
+      delete nextModules[pathId];
+      const nextProgress = { ...prev.lessonProgress };
+      for (const lid of removedLessonSet) delete nextProgress[lid];
+      return {
+        ...prev,
+        customPaths: nextCustomPaths,
+        deletedPathIds: nextDeletedPathIds,
+        pathModules: nextModules,
+        lessonProgress: nextProgress,
+        lastVisitedLessonId:
+          prev.lastVisitedLessonId && removedLessonSet.has(prev.lastVisitedLessonId)
+            ? undefined
+            : prev.lastVisitedLessonId,
+      };
+    });
+
+    if (selectedPathId === pathId) {
+      const nextPath = activePaths.find((p) => p.id !== pathId);
+      setSelectedPathId(nextPath?.id ?? '');
+    }
+
+    runCloud(async (uid) => {
+      await Promise.all([
+        ...modsToRemove.map((m) => deleteCustomModuleDoc(uid, m.id)),
+        ...removedLessonIds.map((lid) => deleteLessonProgressDoc(uid, lid)),
+        saveSettingsDoc(
+          uid,
+          state.settings,
+          state.collections,
+          deletedModuleIdsRef.current,
+          deletedLessonIdsRef.current,
+          state.lastVisitedLessonId && removedLessonSet.has(state.lastVisitedLessonId)
+            ? undefined
+            : state.lastVisitedLessonId,
+          nextCustomPaths,
+          nextDeletedPathIds
+        ),
+      ]);
+    });
+  };
+
+  const activePath = getPathById(selectedPathId, activePaths);
+  const activeLessonCtx = findLessonContext(selectedLessonId, state.pathModules, activePaths);
 
   return (
     <div className="min-h-screen flex">
@@ -749,6 +840,7 @@ export default function App() {
               {activeView === 'dashboard' && (
                 <DashboardView
                   state={state}
+                  paths={activePaths}
                   onOpenPath={openPath}
                   onOpenLesson={openLesson}
                   onNavigate={navigate}
@@ -758,9 +850,12 @@ export default function App() {
 
               {activeView === 'paths' && (
                 <LearningPathsView
+                  paths={activePaths}
                   pathModules={state.pathModules}
                   lessonProgress={state.lessonProgress}
                   onOpenPath={openPath}
+                  onAddPath={addLearningPath}
+                  onDeletePath={deleteLearningPath}
                 />
               )}
 
@@ -799,6 +894,7 @@ export default function App() {
               {activeView === 'notes' && (
                 <NotesView
                   notes={state.notes}
+                  paths={activePaths}
                   pathModules={state.pathModules}
                   onSaveNote={saveNote}
                   onDeleteNote={deleteNote}
@@ -837,6 +933,7 @@ export default function App() {
                 <ToolsView
                   activeTab={activeToolsTab}
                   state={state}
+                  paths={activePaths}
                   onAddJournal={(entry: JournalEntry) => {
                     setState((prev) => ({ ...prev, journal: [entry, ...prev.journal] }));
                     runCloud((uid) => saveJournalDoc(uid, entry));
@@ -961,6 +1058,7 @@ export default function App() {
         open={searchOpen}
         onClose={() => setSearchOpen(false)}
         state={state}
+        paths={activePaths}
         onSelectLesson={openLesson}
         onNavigate={navigate}
       />

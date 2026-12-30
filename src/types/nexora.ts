@@ -4,7 +4,7 @@
  * or database layer can drop in seamlessly via src/services/storage.ts.
  */
 
-export type PathId = 'cybersecurity' | 'cloud' | 'devops' | 'programming';
+export type PathId = string;
 
 export type ViewRoute =
   | 'home'
@@ -314,4 +314,6 @@ export interface NexoraState {
   settings: AppSettings;
   recentActivity: RecentActivityItem[];
   lastVisitedLessonId?: string;
+  customPaths?: LearningPath[];
+  deletedPathIds?: string[];
 }
