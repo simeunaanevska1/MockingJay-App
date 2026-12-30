@@ -1,0 +1,594 @@
+{
+  "entities": {
+    "UserSettings": {
+      "title": "UserSettings",
+      "description": "Private per-user workspace settings, study streak, weekly minutes, bookmark collections, and curriculum delta markers.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owning user.",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "theme": {
+          "type": "string",
+          "enum": ["dark", "light"]
+        },
+        "dailyGoalMinutes": {
+          "type": "number"
+        },
+        "todayMinutesLogged": {
+          "type": "number"
+        },
+        "streakDays": {
+          "type": "number"
+        },
+        "lastStudyDate": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "weeklyMinutes": {
+          "type": "array"
+        },
+        "collections": {
+          "type": "array"
+        },
+        "lastVisitedLessonId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "deletedModuleIds": {
+          "type": "array"
+        },
+        "deletedLessonIds": {
+          "type": "array"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "theme",
+        "dailyGoalMinutes",
+        "todayMinutesLogged",
+        "streakDays",
+        "lastStudyDate",
+        "weeklyMinutes",
+        "collections",
+        "deletedModuleIds",
+        "deletedLessonIds",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserProfileDoc": {
+      "title": "UserProfileDoc",
+      "description": "Private per-user profile and About Me content.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": { "type": "string", "maxLength": 120 },
+        "headline": { "type": "string", "maxLength": 200 },
+        "location": { "type": "string", "maxLength": 120 },
+        "university": { "type": "string", "maxLength": 200 },
+        "bio": { "type": "string", "maxLength": 5000 },
+        "avatarUrl": { "type": "string", "maxLength": 2048 },
+        "interests": { "type": "array" },
+        "hobbies": { "type": "array" },
+        "favoriteTech": { "type": "array" },
+        "learningPhilosophy": { "type": "string", "maxLength": 2000 },
+        "journeyMilestones": { "type": "array" },
+        "socialLinks": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "name",
+        "headline",
+        "location",
+        "university",
+        "bio",
+        "avatarUrl",
+        "interests",
+        "hobbies",
+        "favoriteTech",
+        "learningPhilosophy",
+        "journeyMilestones",
+        "socialLinks",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "LessonProgressDoc": {
+      "title": "LessonProgressDoc",
+      "description": "Private lesson completion state, personal notes, and quiz score.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "completed": { "type": "boolean" },
+        "notes": { "type": "string", "maxLength": 50000 },
+        "whatILearned": { "type": "string", "maxLength": 10000 },
+        "completedTaskIds": { "type": "array" },
+        "quizScore": { "type": "object" },
+        "lastAccessedAt": { "type": "string", "maxLength": 64 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "completed",
+        "notes",
+        "whatILearned",
+        "completedTaskIds",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "NoteDoc": {
+      "title": "NoteDoc",
+      "description": "Private personal study note.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": { "type": "string", "maxLength": 200 },
+        "category": {
+          "type": "string",
+          "enum": [
+            "Networking",
+            "Linux",
+            "Cybersecurity",
+            "Cryptography",
+            "Cloud Computing",
+            "Docker and Kubernetes",
+            "Programming",
+            "Databases"
+          ]
+        },
+        "description": { "type": "string", "maxLength": 1000 },
+        "content": { "type": "string", "maxLength": 100000 },
+        "codeSnippet": { "type": "object" },
+        "links": { "type": "array" },
+        "linkedPathId": {
+          "type": "string",
+          "enum": ["cybersecurity", "cloud", "devops", "programming"]
+        },
+        "linkedModuleId": { "type": "string", "maxLength": 128 },
+        "linkedLessonId": { "type": "string", "maxLength": 128 },
+        "displayCreatedAt": { "type": "string", "maxLength": 40 },
+        "displayUpdatedAt": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "title",
+        "category",
+        "description",
+        "content",
+        "links",
+        "displayCreatedAt",
+        "displayUpdatedAt",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ResourceDoc": {
+      "title": "ResourceDoc",
+      "description": "Private learning resource entry.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": { "type": "string", "maxLength": 200 },
+        "type": {
+          "type": "string",
+          "enum": [
+            "PDF / Document",
+            "Video Tutorial",
+            "Documentation",
+            "Online Course",
+            "Article",
+            "Website"
+          ]
+        },
+        "category": { "type": "string", "maxLength": 100 },
+        "description": { "type": "string", "maxLength": 2000 },
+        "url": { "type": "string", "maxLength": 2048 },
+        "fileName": { "type": "string", "maxLength": 255 },
+        "fileSize": { "type": "string", "maxLength": 64 },
+        "author": { "type": "string", "maxLength": 120 },
+        "durationOrPages": { "type": "string", "maxLength": 80 },
+        "bookmarked": { "type": "boolean" },
+        "addedAt": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "title",
+        "type",
+        "category",
+        "description",
+        "bookmarked",
+        "addedAt",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ProjectDoc": {
+      "title": "ProjectDoc",
+      "description": "Private lab or software project entry.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": { "type": "string", "maxLength": 200 },
+        "category": {
+          "type": "string",
+          "enum": [
+            "Programming Project",
+            "Virtual Machine Lab",
+            "Linux Administration",
+            "Cybersecurity Exercise",
+            "CTF Challenge",
+            "Docker & Kubernetes",
+            "Cloud Infrastructure",
+            "Technical Achievement"
+          ]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Planned", "In Progress", "Completed", "Archived"]
+        },
+        "description": { "type": "string", "maxLength": 2000 },
+        "technologies": { "type": "array" },
+        "documentation": { "type": "string", "maxLength": 50000 },
+        "repoUrl": { "type": "string", "maxLength": 2048 },
+        "attachmentName": { "type": "string", "maxLength": 255 },
+        "displayCreatedAt": { "type": "string", "maxLength": 40 },
+        "displayUpdatedAt": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "title",
+        "category",
+        "status",
+        "description",
+        "technologies",
+        "documentation",
+        "displayCreatedAt",
+        "displayUpdatedAt",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "BookmarkDoc": {
+      "title": "BookmarkDoc",
+      "description": "Private saved bookmark.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": { "type": "string", "maxLength": 200 },
+        "url": { "type": "string", "maxLength": 2048 },
+        "description": { "type": "string", "maxLength": 1000 },
+        "category": { "type": "string", "maxLength": 100 },
+        "collection": { "type": "string", "maxLength": 100 },
+        "comment": { "type": "string", "maxLength": 2000 },
+        "addedAt": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "title",
+        "url",
+        "description",
+        "category",
+        "collection",
+        "comment",
+        "addedAt",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "JournalDoc": {
+      "title": "JournalDoc",
+      "description": "Private daily study journal entry.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "date": { "type": "string", "maxLength": 40 },
+        "title": { "type": "string", "maxLength": 200 },
+        "studyMinutes": { "type": "number" },
+        "focusArea": { "type": "string", "maxLength": 120 },
+        "summary": { "type": "string", "maxLength": 10000 },
+        "discoveries": { "type": "string", "maxLength": 10000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "date",
+        "title",
+        "studyMinutes",
+        "focusArea",
+        "summary",
+        "discoveries",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "GlossaryDoc": {
+      "title": "GlossaryDoc",
+      "description": "Private glossary term definition.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "term": { "type": "string", "maxLength": 160 },
+        "category": { "type": "string", "maxLength": 100 },
+        "definition": { "type": "string", "maxLength": 5000 },
+        "example": { "type": "string", "maxLength": 2000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "term",
+        "category",
+        "definition",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CommandDoc": {
+      "title": "CommandDoc",
+      "description": "Private CLI command snippet.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": { "type": "string", "maxLength": 200 },
+        "category": {
+          "type": "string",
+          "enum": ["Linux", "Networking", "Docker", "Kubernetes", "Git", "Cloud", "SQL"]
+        },
+        "command": { "type": "string", "maxLength": 5000 },
+        "explanation": { "type": "string", "maxLength": 3000 },
+        "exampleOutput": { "type": "string", "maxLength": 5000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "title",
+        "category",
+        "command",
+        "explanation",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "FlashcardDoc": {
+      "title": "FlashcardDoc",
+      "description": "Private revision flashcard.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "deck": { "type": "string", "maxLength": 120 },
+        "front": { "type": "string", "maxLength": 2000 },
+        "back": { "type": "string", "maxLength": 5000 },
+        "mastered": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "deck",
+        "front",
+        "back",
+        "mastered",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "GoalDoc": {
+      "title": "GoalDoc",
+      "description": "Private study goal.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": { "type": "string", "maxLength": 200 },
+        "category": { "type": "string", "maxLength": 100 },
+        "targetDate": { "type": "string", "maxLength": 40 },
+        "progressPercent": { "type": "number" },
+        "completed": { "type": "boolean" },
+        "notes": { "type": "string", "maxLength": 2000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "title",
+        "category",
+        "targetDate",
+        "progressPercent",
+        "completed",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ActivityDoc": {
+      "title": "ActivityDoc",
+      "description": "Private recent activity entry.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "kind": {
+          "type": "string",
+          "enum": ["lesson", "note", "resource"]
+        },
+        "targetId": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "maxLength": 200 },
+        "subtitle": { "type": "string", "maxLength": 200 },
+        "timestamp": { "type": "string", "maxLength": 64 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "kind",
+        "targetId",
+        "title",
+        "subtitle",
+        "timestamp",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CustomModuleDoc": {
+      "title": "CustomModuleDoc",
+      "description": "Private user-created or customized curriculum module.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "pathId": {
+          "type": "string",
+          "enum": ["cybersecurity", "cloud", "devops", "programming"]
+        },
+        "order": { "type": "number" },
+        "title": { "type": "string", "maxLength": 200 },
+        "description": { "type": "string", "maxLength": 2000 },
+        "lessons": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "pathId",
+        "order",
+        "title",
+        "description",
+        "lessons",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/meta/settings": {
+      "schema": { "$ref": "#/entities/UserSettings" },
+      "description": "Private per-user settings, streak, weekly minutes, bookmark collections, and deleted curriculum markers."
+    },
+    "/users/{userId}/meta/profile": {
+      "schema": { "$ref": "#/entities/UserProfileDoc" },
+      "description": "Private per-user About Me profile."
+    },
+    "/users/{userId}/lessonProgress/{lessonId}": {
+      "schema": { "$ref": "#/entities/LessonProgressDoc" },
+      "description": "Private per-user lesson progress and inline notes."
+    },
+    "/users/{userId}/notes/{noteId}": {
+      "schema": { "$ref": "#/entities/NoteDoc" },
+      "description": "Private per-user study notes."
+    },
+    "/users/{userId}/resources/{resourceId}": {
+      "schema": { "$ref": "#/entities/ResourceDoc" },
+      "description": "Private per-user learning resources."
+    },
+    "/users/{userId}/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/ProjectDoc" },
+      "description": "Private per-user projects and lab logs."
+    },
+    "/users/{userId}/bookmarks/{bookmarkId}": {
+      "schema": { "$ref": "#/entities/BookmarkDoc" },
+      "description": "Private per-user bookmarks."
+    },
+    "/users/{userId}/journal/{entryId}": {
+      "schema": { "$ref": "#/entities/JournalDoc" },
+      "description": "Private per-user daily journal entries."
+    },
+    "/users/{userId}/glossary/{termId}": {
+      "schema": { "$ref": "#/entities/GlossaryDoc" },
+      "description": "Private per-user glossary terms."
+    },
+    "/users/{userId}/commands/{commandId}": {
+      "schema": { "$ref": "#/entities/CommandDoc" },
+      "description": "Private per-user CLI command snippets."
+    },
+    "/users/{userId}/flashcards/{cardId}": {
+      "schema": { "$ref": "#/entities/FlashcardDoc" },
+      "description": "Private per-user revision flashcards."
+    },
+    "/users/{userId}/goals/{goalId}": {
+      "schema": { "$ref": "#/entities/GoalDoc" },
+      "description": "Private per-user study goals."
+    },
+    "/users/{userId}/activity/{activityId}": {
+      "schema": { "$ref": "#/entities/ActivityDoc" },
+      "description": "Private per-user recent activity entries."
+    },
+    "/users/{userId}/customModules/{moduleId}": {
+      "schema": { "$ref": "#/entities/CustomModuleDoc" },
+      "description": "Private per-user custom or modified curriculum modules."
+    }
+  }
+}

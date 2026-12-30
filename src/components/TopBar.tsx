@@ -1,4 +1,5 @@
-import { Menu, Moon, Search, Settings, Sun } from 'lucide-react';
+import { LogIn, LogOut, Menu, Moon, Search, Settings, Sun } from 'lucide-react';
+import { useAuth } from '../contexts/AuthContext';
 import type { ViewRoute } from '../types/nexora';
 
 interface TopBarProps {
@@ -20,6 +21,11 @@ export function TopBar({
   avatarUrl,
   userName,
 }: TopBarProps) {
+  const { user, authReady, signingIn, signInWithGoogle, signOutUser } = useAuth();
+
+  const resolvedAvatar = user?.photoURL || avatarUrl;
+  const resolvedName = user?.displayName || userName;
+
   return (
     <header className="sticky top-0 z-20 h-16 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4 border-b nx-divider backdrop-blur-md bg-[var(--nx-bg)]/85">
       {/* Left: Mobile trigger + Global Search trigger */}
@@ -46,8 +52,33 @@ export function TopBar({
         </button>
       </div>
 
-      {/* Right: Theme switch, Settings, Profile */}
+      {/* Right: Auth, Theme switch, Settings, Profile */}
       <div className="flex items-center gap-2 shrink-0">
+        {authReady && !user && (
+          <button
+            type="button"
+            onClick={() => void signInWithGoogle()}
+            disabled={signingIn}
+            className="inline-flex items-center gap-1.5 h-9 px-3 rounded-xl nx-btn-primary text-xs font-semibold cursor-pointer disabled:opacity-60"
+          >
+            <LogIn className="w-3.5 h-3.5" aria-hidden="true" />
+            <span>{signingIn ? 'Signing in...' : 'Sign in'}</span>
+          </button>
+        )}
+
+        {authReady && user && (
+          <button
+            type="button"
+            onClick={() => void signOutUser()}
+            title="Sign out"
+            aria-label="Sign out"
+            className="inline-flex items-center gap-1.5 h-9 px-3 rounded-xl nx-surface text-xs font-medium nx-text-secondary hover:nx-text-primary hover:border-[#E0A44D]/70 transition-colors cursor-pointer"
+          >
+            <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
+            <span className="hidden sm:inline">Sign out</span>
+          </button>
+        )}
+
         <button
           type="button"
           onClick={onToggleTheme}
@@ -72,15 +103,19 @@ export function TopBar({
           type="button"
           onClick={() => onNavigate('about')}
           aria-label="Open profile"
-          title={userName}
-          className="w-9 h-9 rounded-full overflow-hidden border border-[#262D38] hover:border-[#E0A44D] transition-colors shrink-0 cursor-pointer bg-[#161B22]"
+          title={resolvedName}
+          className="w-9 h-9 rounded-full overflow-hidden border border-[#262D38] hover:border-[#E0A44D] transition-colors shrink-0 cursor-pointer bg-[#161B22] flex items-center justify-center text-xs font-semibold nx-text-accent"
         >
-          <img
-            src={avatarUrl}
-            alt={userName}
-            referrerPolicy="no-referrer"
-            className="w-full h-full object-cover"
-          />
+          {resolvedAvatar ? (
+            <img
+              src={resolvedAvatar}
+              alt={resolvedName}
+              referrerPolicy="no-referrer"
+              className="w-full h-full object-cover"
+            />
+          ) : (
+            <span>{(resolvedName || 'U').charAt(0).toUpperCase()}</span>
+          )}
         </button>
       </div>
     </header>

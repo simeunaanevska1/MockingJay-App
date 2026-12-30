@@ -1,0 +1,771 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Pillar 0: Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // -------------------------------------------------------------------------
+    // Global Hardened Primitives
+    // -------------------------------------------------------------------------
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedEmail() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string
+        && id.size() >= 1
+        && id.size() <= 128
+        && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    // Strict zero-cross-user isolation: NO admin bypass, NO shared reads.
+    // Even the app creator cannot read or write another user's namespace.
+    function isPrivateOwner(userId) {
+      return isVerifiedEmail() && request.auth.uid == userId;
+    }
+
+    function isBoundedString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isOptionalString(data, key, maxLen) {
+      return !(key in data) || isBoundedString(data[key], 0, maxLen);
+    }
+
+    function isStringArray(arr, maxLen) {
+      return arr is list
+        && arr.size() <= maxLen
+        && (arr.size() == 0 || arr[0] is string);
+    }
+
+    function isMapArray(arr, maxLen) {
+      return arr is list
+        && arr.size() <= maxLen
+        && (arr.size() == 0 || arr[0] is map);
+    }
+
+    function isValidPathId(val) {
+      return val in ['cybersecurity', 'cloud', 'devops', 'programming'];
+    }
+
+    function hasValidTimestampsOnCreate(data) {
+      return data.createdAt == request.time && data.updatedAt == request.time;
+    }
+
+    function hasValidTimestampsOnUpdate() {
+      return incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time;
+    }
+
+    function hasImmutableOwner() {
+      return incoming().ownerId == existing().ownerId;
+    }
+
+    // -------------------------------------------------------------------------
+    // Entity Validation Blueprints (called on BOTH create and update)
+    // -------------------------------------------------------------------------
+    function isValidSettings(data, userId) {
+      return data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && isValidId(data.ownerId)
+        && data.theme in ['dark', 'light']
+        && data.dailyGoalMinutes is number
+        && data.dailyGoalMinutes >= 15
+        && data.dailyGoalMinutes <= 600
+        && data.todayMinutesLogged is number
+        && data.todayMinutesLogged >= 0
+        && data.todayMinutesLogged <= 10000
+        && data.streakDays is number
+        && data.streakDays >= 0
+        && data.streakDays <= 100000
+        && isBoundedString(data.lastStudyDate, 0, 40)
+        && isMapArray(data.weeklyMinutes, 7)
+        && isStringArray(data.collections, 50)
+        && isOptionalString(data, 'lastVisitedLessonId', 128)
+        && isStringArray(data.deletedModuleIds, 200)
+        && isStringArray(data.deletedLessonIds, 500)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidProfile(data, userId) {
+      return data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && isValidId(data.ownerId)
+        && isBoundedString(data.name, 0, 120)
+        && isBoundedString(data.headline, 0, 200)
+        && isBoundedString(data.location, 0, 120)
+        && isBoundedString(data.university, 0, 200)
+        && isBoundedString(data.bio, 0, 5000)
+        && isBoundedString(data.avatarUrl, 0, 2048)
+        && isStringArray(data.interests, 30)
+        && isStringArray(data.hobbies, 30)
+        && isStringArray(data.favoriteTech, 40)
+        && isBoundedString(data.learningPhilosophy, 0, 2000)
+        && isMapArray(data.journeyMilestones, 30)
+        && isMapArray(data.socialLinks, 20)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidLessonProgress(data, userId) {
+      return data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && isValidId(data.ownerId)
+        && data.completed is bool
+        && isBoundedString(data.notes, 0, 50000)
+        && isBoundedString(data.whatILearned, 0, 10000)
+        && isStringArray(data.completedTaskIds, 100)
+        && (!('quizScore' in data) || (
+          data.quizScore is map
+          && data.quizScore.keys().hasAll(['correct', 'total', 'completedAt'])
+          && data.quizScore.keys().hasOnly(['correct', 'total', 'completedAt'])
+          && data.quizScore.correct is number
+          && data.quizScore.total is number
+          && isBoundedString(data.quizScore.completedAt, 0, 64)
+        ))
+        && isOptionalString(data, 'lastAccessedAt', 64)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidNote(data, userId) {
+      return data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && isValidId(data.ownerId)
+        && isBoundedString(data.title, 1, 200)
+        && data.category in [
+          'Networking',
+          'Linux',
+          'Cybersecurity',
+          'Cryptography',
+          'Cloud Computing',
+          'Docker and Kubernetes',
+          'Programming',
+          'Databases'
+        ]
+        && isBoundedString(data.description, 0, 1000)
+        && isBoundedString(data.content, 0, 100000)
+        && (!('codeSnippet' in data) || (
+          data.codeSnippet is map
+          && data.codeSnippet.keys().hasAll(['language', 'code'])
+          && data.codeSnippet.keys().hasOnly(['language', 'code'])
+          && isBoundedString(data.codeSnippet.language, 0, 40)
+          && isBoundedString(data.codeSnippet.code, 0, 20000)
+        ))
+        && isMapArray(data.links, 30)
+        && (!('linkedPathId' in data) || isValidPathId(data.linkedPathId))
+        && isOptionalString(data, 'linkedModuleId', 128)
+        && isOptionalString(data, 'linkedLessonId', 128)
+        && isBoundedString(data.displayCreatedAt, 0, 40)
+        && isBoundedString(data.displayUpdatedAt, 0, 40)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidResource(data, userId) {
+      return data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && isValidId(data.ownerId)
+        && isBoundedString(data.title, 1, 200)
+        && data.type in [
+          'PDF / Document',
+          'Video Tutorial',
+          'Documentation',
+          'Online Course',
+          'Article',
+          'Website'
+        ]
+        && isBoundedString(data.category, 0, 100)
+        && isBoundedString(data.description, 0, 2000)
+        && isOptionalString(data, 'url', 2048)
+        && isOptionalString(data, 'fileName', 255)
+        && isOptionalString(data, 'fileSize', 64)
+        && isOptionalString(data, 'author', 120)
+        && isOptionalString(data, 'durationOrPages', 80)
+        && data.bookmarked is bool
+        && isBoundedString(data.addedAt, 0, 40)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidProject(data, userId) {
+      return data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && isValidId(data.ownerId)
+        && isBoundedString(data.title, 1, 200)
+        && data.category in [
+          'Programming Project',
+          'Virtual Machine Lab',
+          'Linux Administration',
+          'Cybersecurity Exercise',
+          'CTF Challenge',
+          'Docker & Kubernetes',
+          'Cloud Infrastructure',
+          'Technical Achievement'
+        ]
+        && data.status in ['Planned', 'In Progress', 'Completed', 'Archived']
+        && isBoundedString(data.description, 0, 2000)
+        && isStringArray(data.technologies, 30)
+        && isBoundedString(data.documentation, 0, 50000)
+        && isOptionalString(data, 'repoUrl', 2048)
+        && isOptionalString(data, 'attachmentName', 255)
+        && isBoundedString(data.displayCreatedAt, 0, 40)
+        && isBoundedString(data.displayUpdatedAt, 0, 40)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidBookmark(data, userId) {
+      return data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && isValidId(data.ownerId)
+        && isBoundedString(data.title, 1, 200)
+        && isBoundedString(data.url, 1, 2048)
+        && isBoundedString(data.description, 0, 1000)
+        && isBoundedString(data.category, 0, 100)
+        && isBoundedString(data.collection, 0, 100)
+        && isBoundedString(data.comment, 0, 2000)
+        && isBoundedString(data.addedAt, 0, 40)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidJournal(data, userId) {
+      return data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && isValidId(data.ownerId)
+        && isBoundedString(data.date, 1, 40)
+        && isBoundedString(data.title, 1, 200)
+        && data.studyMinutes is number
+        && data.studyMinutes >= 0
+        && data.studyMinutes <= 1440
+        && isBoundedString(data.focusArea, 0, 120)
+        && isBoundedString(data.summary, 0, 10000)
+        && isBoundedString(data.discoveries, 0, 10000)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidGlossary(data, userId) {
+      return data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && isValidId(data.ownerId)
+        && isBoundedString(data.term, 1, 160)
+        && isBoundedString(data.category, 0, 100)
+        && isBoundedString(data.definition, 1, 5000)
+        && isOptionalString(data, 'example', 2000)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCommand(data, userId) {
+      return data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && isValidId(data.ownerId)
+        && isBoundedString(data.title, 1, 200)
+        && data.category in ['Linux', 'Networking', 'Docker', 'Kubernetes', 'Git', 'Cloud', 'SQL']
+        && isBoundedString(data.command, 1, 5000)
+        && isBoundedString(data.explanation, 0, 3000)
+        && isOptionalString(data, 'exampleOutput', 5000)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidFlashcard(data, userId) {
+      return data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && isValidId(data.ownerId)
+        && isBoundedString(data.deck, 1, 120)
+        && isBoundedString(data.front, 1, 2000)
+        && isBoundedString(data.back, 1, 5000)
+        && data.mastered is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidGoal(data, userId) {
+      return data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && isValidId(data.ownerId)
+        && isBoundedString(data.title, 1, 200)
+        && isBoundedString(data.category, 0, 100)
+        && isBoundedString(data.targetDate, 0, 40)
+        && data.progressPercent is number
+        && data.progressPercent >= 0
+        && data.progressPercent <= 100
+        && data.completed is bool
+        && isOptionalString(data, 'notes', 2000)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidActivity(data, userId) {
+      return data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && isValidId(data.ownerId)
+        && data.kind in ['lesson', 'note', 'resource']
+        && isBoundedString(data.targetId, 1, 128)
+        && isBoundedString(data.title, 1, 200)
+        && isBoundedString(data.subtitle, 0, 200)
+        && isBoundedString(data.timestamp, 0, 64)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidCustomModule(data, userId) {
+      return data.ownerId == userId
+        && data.ownerId == request.auth.uid
+        && isValidId(data.ownerId)
+        && isValidPathId(data.pathId)
+        && data.order is number
+        && data.order >= 1
+        && data.order <= 200
+        && isBoundedString(data.title, 1, 200)
+        && isBoundedString(data.description, 0, 2000)
+        && isMapArray(data.lessons, 50)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // -------------------------------------------------------------------------
+    // Strictly Private Per-User Subcollections
+    // -------------------------------------------------------------------------
+    match /users/{userId} {
+      // No root user document read/write (prevents accidental PII storage/leaks).
+      allow read, write: if false;
+
+      match /meta/settings {
+        allow get: if isPrivateOwner(userId) && isValidId(userId);
+        allow list: if false;
+        allow create: if isPrivateOwner(userId)
+          && isValidId(userId)
+          && isValidSettings(incoming(), userId)
+          && incoming().keys().hasAll([
+            'ownerId', 'theme', 'dailyGoalMinutes', 'todayMinutesLogged',
+            'streakDays', 'lastStudyDate', 'weeklyMinutes', 'collections',
+            'deletedModuleIds', 'deletedLessonIds', 'createdAt', 'updatedAt'
+          ])
+          && incoming().keys().hasOnly([
+            'ownerId', 'theme', 'dailyGoalMinutes', 'todayMinutesLogged',
+            'streakDays', 'lastStudyDate', 'weeklyMinutes', 'collections',
+            'lastVisitedLessonId', 'deletedModuleIds', 'deletedLessonIds',
+            'createdAt', 'updatedAt'
+          ])
+          && hasValidTimestampsOnCreate(incoming());
+        allow update: if isPrivateOwner(userId)
+          && isValidId(userId)
+          && isValidSettings(incoming(), userId)
+          && hasImmutableOwner()
+          && hasValidTimestampsOnUpdate()
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'theme', 'dailyGoalMinutes', 'todayMinutesLogged', 'streakDays',
+            'lastStudyDate', 'weeklyMinutes', 'collections',
+            'lastVisitedLessonId', 'deletedModuleIds', 'deletedLessonIds',
+            'updatedAt'
+          ]);
+        allow delete: if isPrivateOwner(userId) && isValidId(userId);
+      }
+
+      match /meta/profile {
+        allow get: if isPrivateOwner(userId) && isValidId(userId);
+        allow list: if false;
+        allow create: if isPrivateOwner(userId)
+          && isValidId(userId)
+          && isValidProfile(incoming(), userId)
+          && incoming().keys().hasAll([
+            'ownerId', 'name', 'headline', 'location', 'university', 'bio',
+            'avatarUrl', 'interests', 'hobbies', 'favoriteTech',
+            'learningPhilosophy', 'journeyMilestones', 'socialLinks',
+            'createdAt', 'updatedAt'
+          ])
+          && incoming().keys().hasOnly([
+            'ownerId', 'name', 'headline', 'location', 'university', 'bio',
+            'avatarUrl', 'interests', 'hobbies', 'favoriteTech',
+            'learningPhilosophy', 'journeyMilestones', 'socialLinks',
+            'createdAt', 'updatedAt'
+          ])
+          && hasValidTimestampsOnCreate(incoming());
+        allow update: if isPrivateOwner(userId)
+          && isValidId(userId)
+          && isValidProfile(incoming(), userId)
+          && hasImmutableOwner()
+          && hasValidTimestampsOnUpdate()
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'name', 'headline', 'location', 'university', 'bio',
+            'avatarUrl', 'interests', 'hobbies', 'favoriteTech',
+            'learningPhilosophy', 'journeyMilestones', 'socialLinks',
+            'updatedAt'
+          ]);
+        allow delete: if isPrivateOwner(userId) && isValidId(userId);
+      }
+
+      match /lessonProgress/{lessonId} {
+        allow get: if isPrivateOwner(userId) && isValidId(userId) && isValidId(lessonId);
+        allow list: if isPrivateOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isPrivateOwner(userId)
+          && isValidId(userId)
+          && isValidId(lessonId)
+          && isValidLessonProgress(incoming(), userId)
+          && incoming().keys().hasAll([
+            'ownerId', 'completed', 'notes', 'whatILearned',
+            'completedTaskIds', 'createdAt', 'updatedAt'
+          ])
+          && incoming().keys().hasOnly([
+            'ownerId', 'completed', 'notes', 'whatILearned',
+            'completedTaskIds', 'quizScore', 'lastAccessedAt',
+            'createdAt', 'updatedAt'
+          ])
+          && hasValidTimestampsOnCreate(incoming());
+        allow update: if isPrivateOwner(userId)
+          && isValidId(userId)
+          && isValidId(lessonId)
+          && isValidLessonProgress(incoming(), userId)
+          && hasImmutableOwner()
+          && hasValidTimestampsOnUpdate()
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'completed', 'notes', 'whatILearned', 'completedTaskIds',
+            'quizScore', 'lastAccessedAt', 'updatedAt'
+          ]);
+        allow delete: if isPrivateOwner(userId) && isValidId(userId) && isValidId(lessonId);
+      }
+
+      match /notes/{noteId} {
+        allow get: if isPrivateOwner(userId) && isValidId(userId) && isValidId(noteId);
+        allow list: if isPrivateOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isPrivateOwner(userId)
+          && isValidId(userId)
+          && isValidId(noteId)
+          && isValidNote(incoming(), userId)
+          && incoming().keys().hasAll([
+            'ownerId', 'title', 'category', 'description', 'content', 'links',
+            'displayCreatedAt', 'displayUpdatedAt', 'createdAt', 'updatedAt'
+          ])
+          && incoming().keys().hasOnly([
+            'ownerId', 'title', 'category', 'description', 'content',
+            'codeSnippet', 'links', 'linkedPathId', 'linkedModuleId',
+            'linkedLessonId', 'displayCreatedAt', 'displayUpdatedAt',
+            'createdAt', 'updatedAt'
+          ])
+          && hasValidTimestampsOnCreate(incoming());
+        allow update: if isPrivateOwner(userId)
+          && isValidId(userId)
+          && isValidId(noteId)
+          && isValidNote(incoming(), userId)
+          && hasImmutableOwner()
+          && hasValidTimestampsOnUpdate()
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'category', 'description', 'content', 'codeSnippet',
+            'links', 'linkedPathId', 'linkedModuleId', 'linkedLessonId',
+            'displayCreatedAt', 'displayUpdatedAt', 'updatedAt'
+          ]);
+        allow delete: if isPrivateOwner(userId) && isValidId(userId) && isValidId(noteId);
+      }
+
+      match /resources/{resourceId} {
+        allow get: if isPrivateOwner(userId) && isValidId(userId) && isValidId(resourceId);
+        allow list: if isPrivateOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isPrivateOwner(userId)
+          && isValidId(userId)
+          && isValidId(resourceId)
+          && isValidResource(incoming(), userId)
+          && incoming().keys().hasAll([
+            'ownerId', 'title', 'type', 'category', 'description',
+            'bookmarked', 'addedAt', 'createdAt', 'updatedAt'
+          ])
+          && incoming().keys().hasOnly([
+            'ownerId', 'title', 'type', 'category', 'description', 'url',
+            'fileName', 'fileSize', 'author', 'durationOrPages',
+            'bookmarked', 'addedAt', 'createdAt', 'updatedAt'
+          ])
+          && hasValidTimestampsOnCreate(incoming());
+        allow update: if isPrivateOwner(userId)
+          && isValidId(userId)
+          && isValidId(resourceId)
+          && isValidResource(incoming(), userId)
+          && hasImmutableOwner()
+          && hasValidTimestampsOnUpdate()
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'type', 'category', 'description', 'url', 'fileName',
+            'fileSize', 'author', 'durationOrPages', 'bookmarked',
+            'addedAt', 'updatedAt'
+          ]);
+        allow delete: if isPrivateOwner(userId) && isValidId(userId) && isValidId(resourceId);
+      }
+
+      match /projects/{projectId} {
+        allow get: if isPrivateOwner(userId) && isValidId(userId) && isValidId(projectId);
+        allow list: if isPrivateOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isPrivateOwner(userId)
+          && isValidId(userId)
+          && isValidId(projectId)
+          && isValidProject(incoming(), userId)
+          && incoming().keys().hasAll([
+            'ownerId', 'title', 'category', 'status', 'description',
+            'technologies', 'documentation', 'displayCreatedAt',
+            'displayUpdatedAt', 'createdAt', 'updatedAt'
+          ])
+          && incoming().keys().hasOnly([
+            'ownerId', 'title', 'category', 'status', 'description',
+            'technologies', 'documentation', 'repoUrl', 'attachmentName',
+            'displayCreatedAt', 'displayUpdatedAt', 'createdAt', 'updatedAt'
+          ])
+          && hasValidTimestampsOnCreate(incoming());
+        allow update: if isPrivateOwner(userId)
+          && isValidId(userId)
+          && isValidId(projectId)
+          && isValidProject(incoming(), userId)
+          && hasImmutableOwner()
+          && hasValidTimestampsOnUpdate()
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'category', 'status', 'description', 'technologies',
+            'documentation', 'repoUrl', 'attachmentName',
+            'displayCreatedAt', 'displayUpdatedAt', 'updatedAt'
+          ]);
+        allow delete: if isPrivateOwner(userId) && isValidId(userId) && isValidId(projectId);
+      }
+
+      match /bookmarks/{bookmarkId} {
+        allow get: if isPrivateOwner(userId) && isValidId(userId) && isValidId(bookmarkId);
+        allow list: if isPrivateOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isPrivateOwner(userId)
+          && isValidId(userId)
+          && isValidId(bookmarkId)
+          && isValidBookmark(incoming(), userId)
+          && incoming().keys().hasAll([
+            'ownerId', 'title', 'url', 'description', 'category',
+            'collection', 'comment', 'addedAt', 'createdAt', 'updatedAt'
+          ])
+          && incoming().keys().hasOnly([
+            'ownerId', 'title', 'url', 'description', 'category',
+            'collection', 'comment', 'addedAt', 'createdAt', 'updatedAt'
+          ])
+          && hasValidTimestampsOnCreate(incoming());
+        allow update: if isPrivateOwner(userId)
+          && isValidId(userId)
+          && isValidId(bookmarkId)
+          && isValidBookmark(incoming(), userId)
+          && hasImmutableOwner()
+          && hasValidTimestampsOnUpdate()
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'url', 'description', 'category', 'collection',
+            'comment', 'addedAt', 'updatedAt'
+          ]);
+        allow delete: if isPrivateOwner(userId) && isValidId(userId) && isValidId(bookmarkId);
+      }
+
+      match /journal/{entryId} {
+        allow get: if isPrivateOwner(userId) && isValidId(userId) && isValidId(entryId);
+        allow list: if isPrivateOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isPrivateOwner(userId)
+          && isValidId(userId)
+          && isValidId(entryId)
+          && isValidJournal(incoming(), userId)
+          && incoming().keys().hasAll([
+            'ownerId', 'date', 'title', 'studyMinutes', 'focusArea',
+            'summary', 'discoveries', 'createdAt', 'updatedAt'
+          ])
+          && incoming().keys().hasOnly([
+            'ownerId', 'date', 'title', 'studyMinutes', 'focusArea',
+            'summary', 'discoveries', 'createdAt', 'updatedAt'
+          ])
+          && hasValidTimestampsOnCreate(incoming());
+        allow update: if isPrivateOwner(userId)
+          && isValidId(userId)
+          && isValidId(entryId)
+          && isValidJournal(incoming(), userId)
+          && hasImmutableOwner()
+          && hasValidTimestampsOnUpdate()
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'date', 'title', 'studyMinutes', 'focusArea', 'summary',
+            'discoveries', 'updatedAt'
+          ]);
+        allow delete: if isPrivateOwner(userId) && isValidId(userId) && isValidId(entryId);
+      }
+
+      match /glossary/{termId} {
+        allow get: if isPrivateOwner(userId) && isValidId(userId) && isValidId(termId);
+        allow list: if isPrivateOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isPrivateOwner(userId)
+          && isValidId(userId)
+          && isValidId(termId)
+          && isValidGlossary(incoming(), userId)
+          && incoming().keys().hasAll([
+            'ownerId', 'term', 'category', 'definition', 'createdAt', 'updatedAt'
+          ])
+          && incoming().keys().hasOnly([
+            'ownerId', 'term', 'category', 'definition', 'example',
+            'createdAt', 'updatedAt'
+          ])
+          && hasValidTimestampsOnCreate(incoming());
+        allow update: if isPrivateOwner(userId)
+          && isValidId(userId)
+          && isValidId(termId)
+          && isValidGlossary(incoming(), userId)
+          && hasImmutableOwner()
+          && hasValidTimestampsOnUpdate()
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'term', 'category', 'definition', 'example', 'updatedAt'
+          ]);
+        allow delete: if isPrivateOwner(userId) && isValidId(userId) && isValidId(termId);
+      }
+
+      match /commands/{commandId} {
+        allow get: if isPrivateOwner(userId) && isValidId(userId) && isValidId(commandId);
+        allow list: if isPrivateOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isPrivateOwner(userId)
+          && isValidId(userId)
+          && isValidId(commandId)
+          && isValidCommand(incoming(), userId)
+          && incoming().keys().hasAll([
+            'ownerId', 'title', 'category', 'command', 'explanation',
+            'createdAt', 'updatedAt'
+          ])
+          && incoming().keys().hasOnly([
+            'ownerId', 'title', 'category', 'command', 'explanation',
+            'exampleOutput', 'createdAt', 'updatedAt'
+          ])
+          && hasValidTimestampsOnCreate(incoming());
+        allow update: if isPrivateOwner(userId)
+          && isValidId(userId)
+          && isValidId(commandId)
+          && isValidCommand(incoming(), userId)
+          && hasImmutableOwner()
+          && hasValidTimestampsOnUpdate()
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'category', 'command', 'explanation', 'exampleOutput',
+            'updatedAt'
+          ]);
+        allow delete: if isPrivateOwner(userId) && isValidId(userId) && isValidId(commandId);
+      }
+
+      match /flashcards/{cardId} {
+        allow get: if isPrivateOwner(userId) && isValidId(userId) && isValidId(cardId);
+        allow list: if isPrivateOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isPrivateOwner(userId)
+          && isValidId(userId)
+          && isValidId(cardId)
+          && isValidFlashcard(incoming(), userId)
+          && incoming().keys().hasAll([
+            'ownerId', 'deck', 'front', 'back', 'mastered',
+            'createdAt', 'updatedAt'
+          ])
+          && incoming().keys().hasOnly([
+            'ownerId', 'deck', 'front', 'back', 'mastered',
+            'createdAt', 'updatedAt'
+          ])
+          && hasValidTimestampsOnCreate(incoming());
+        allow update: if isPrivateOwner(userId)
+          && isValidId(userId)
+          && isValidId(cardId)
+          && isValidFlashcard(incoming(), userId)
+          && hasImmutableOwner()
+          && hasValidTimestampsOnUpdate()
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'deck', 'front', 'back', 'mastered', 'updatedAt'
+          ]);
+        allow delete: if isPrivateOwner(userId) && isValidId(userId) && isValidId(cardId);
+      }
+
+      match /goals/{goalId} {
+        allow get: if isPrivateOwner(userId) && isValidId(userId) && isValidId(goalId);
+        allow list: if isPrivateOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isPrivateOwner(userId)
+          && isValidId(userId)
+          && isValidId(goalId)
+          && isValidGoal(incoming(), userId)
+          && incoming().keys().hasAll([
+            'ownerId', 'title', 'category', 'targetDate', 'progressPercent',
+            'completed', 'createdAt', 'updatedAt'
+          ])
+          && incoming().keys().hasOnly([
+            'ownerId', 'title', 'category', 'targetDate', 'progressPercent',
+            'completed', 'notes', 'createdAt', 'updatedAt'
+          ])
+          && hasValidTimestampsOnCreate(incoming());
+        allow update: if isPrivateOwner(userId)
+          && isValidId(userId)
+          && isValidId(goalId)
+          && isValidGoal(incoming(), userId)
+          && hasImmutableOwner()
+          && hasValidTimestampsOnUpdate()
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'category', 'targetDate', 'progressPercent', 'completed',
+            'notes', 'updatedAt'
+          ]);
+        allow delete: if isPrivateOwner(userId) && isValidId(userId) && isValidId(goalId);
+      }
+
+      match /activity/{activityId} {
+        allow get: if isPrivateOwner(userId) && isValidId(userId) && isValidId(activityId);
+        allow list: if isPrivateOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isPrivateOwner(userId)
+          && isValidId(userId)
+          && isValidId(activityId)
+          && isValidActivity(incoming(), userId)
+          && incoming().keys().hasAll([
+            'ownerId', 'kind', 'targetId', 'title', 'subtitle', 'timestamp',
+            'createdAt', 'updatedAt'
+          ])
+          && incoming().keys().hasOnly([
+            'ownerId', 'kind', 'targetId', 'title', 'subtitle', 'timestamp',
+            'createdAt', 'updatedAt'
+          ])
+          && hasValidTimestampsOnCreate(incoming());
+        allow update: if isPrivateOwner(userId)
+          && isValidId(userId)
+          && isValidId(activityId)
+          && isValidActivity(incoming(), userId)
+          && hasImmutableOwner()
+          && hasValidTimestampsOnUpdate()
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'kind', 'targetId', 'title', 'subtitle', 'timestamp', 'updatedAt'
+          ]);
+        allow delete: if isPrivateOwner(userId) && isValidId(userId) && isValidId(activityId);
+      }
+
+      match /customModules/{moduleId} {
+        allow get: if isPrivateOwner(userId) && isValidId(userId) && isValidId(moduleId);
+        allow list: if isPrivateOwner(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isPrivateOwner(userId)
+          && isValidId(userId)
+          && isValidId(moduleId)
+          && isValidCustomModule(incoming(), userId)
+          && incoming().keys().hasAll([
+            'ownerId', 'pathId', 'order', 'title', 'description', 'lessons',
+            'createdAt', 'updatedAt'
+          ])
+          && incoming().keys().hasOnly([
+            'ownerId', 'pathId', 'order', 'title', 'description', 'lessons',
+            'createdAt', 'updatedAt'
+          ])
+          && hasValidTimestampsOnCreate(incoming());
+        allow update: if isPrivateOwner(userId)
+          && isValidId(userId)
+          && isValidId(moduleId)
+          && isValidCustomModule(incoming(), userId)
+          && hasImmutableOwner()
+          && hasValidTimestampsOnUpdate()
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'pathId', 'order', 'title', 'description', 'lessons', 'updatedAt'
+          ]);
+        allow delete: if isPrivateOwner(userId) && isValidId(userId) && isValidId(moduleId);
+      }
+    }
+  }
+}
