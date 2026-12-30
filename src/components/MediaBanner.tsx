@@ -15,7 +15,7 @@ export function MediaBanner({
   src,
   alt,
   pathId,
-  accentHex = '#E5D854',
+  accentHex = '#D8B878',
   className = '',
   imgClassName = '',
 }: MediaBannerProps) {
@@ -26,7 +26,7 @@ export function MediaBanner({
       <div
         className={`relative flex items-center justify-center overflow-hidden ${className}`}
         style={{
-          background: `radial-gradient(circle at 70% 30%, ${accentHex}33, transparent 65%), #1A1A1A`,
+          background: `radial-gradient(circle at 70% 30%, ${accentHex}33, transparent 65%), #161B22`,
         }}
         role="img"
         aria-label={alt}
@@ -34,14 +34,14 @@ export function MediaBanner({
         {pathId ? (
           <PathIcon pathId={pathId} className="w-10 h-10 opacity-85" style={{ color: accentHex }} />
         ) : (
-          <span className="text-sm font-medium text-[#F4F4F5] px-4 text-center">{alt}</span>
+          <span className="text-sm font-medium text-[#F0F3F6] px-4 text-center">{alt}</span>
         )}
       </div>
     );
   }
 
   return (
-    <div className={`relative overflow-hidden bg-[#1A1A1A] ${className}`}>
+    <div className={`relative overflow-hidden bg-[#161B22] ${className}`}>
       <img
         src={src}
         alt={alt}

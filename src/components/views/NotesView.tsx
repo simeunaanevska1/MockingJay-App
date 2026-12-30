@@ -198,8 +198,8 @@ export function NotesView({ notes, pathModules, onSaveNote, onDeleteNote, onOpen
                   onClick={() => setActiveNoteId(note.id)}
                   className={`w-full text-left p-4 rounded-2xl transition-all cursor-pointer ${
                     selected
-                      ? 'bg-[#DD8B26]/12 border border-[#DD8B26]/65'
-                      : 'nx-surface hover:border-[#DD8B26]/50'
+                      ? 'bg-[#E0A44D]/12 border border-[#E0A44D]/65'
+                      : 'nx-surface hover:border-[#E0A44D]/50'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2 text-xs nx-text-muted mb-1">
@@ -279,19 +279,19 @@ export function NotesView({ notes, pathModules, onSaveNote, onDeleteNote, onOpen
               </div>
 
               {activeNote.codeSnippet && (
-                <div className="rounded-xl overflow-hidden border border-[#2C2C2E] bg-[#121212]">
-                  <div className="flex items-center justify-between px-4 py-2 border-b border-[#2C2C2E] text-xs text-[#A1A1AA]">
+                <div className="rounded-xl overflow-hidden border border-[#262D38] bg-[#0D1117]">
+                  <div className="flex items-center justify-between px-4 py-2 border-b border-[#262D38] text-xs text-[#A1A1AA]">
                     <span>{activeNote.codeSnippet.language}</span>
                     <button
                       type="button"
                       onClick={() => handleCopy(activeNote.id, activeNote.codeSnippet!.code)}
-                      className="inline-flex items-center gap-1 hover:text-[#F4F4F5] cursor-pointer"
+                      className="inline-flex items-center gap-1 hover:text-[#F0F3F6] cursor-pointer"
                     >
                       <Copy className="w-3.5 h-3.5" aria-hidden="true" />
                       <span>{copiedId === activeNote.id ? 'Copied' : 'Copy'}</span>
                     </button>
                   </div>
-                  <pre className="p-4 text-xs sm:text-sm font-mono text-[#F4F4F5] overflow-x-auto leading-relaxed">
+                  <pre className="p-4 text-xs sm:text-sm font-mono text-[#F0F3F6] overflow-x-auto leading-relaxed">
                     <code>{activeNote.codeSnippet.code}</code>
                   </pre>
                 </div>

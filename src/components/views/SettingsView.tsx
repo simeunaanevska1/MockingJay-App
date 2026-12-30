@@ -70,7 +70,7 @@ export function SettingsView({
       </div>
 
       {(notice || authError) && (
-        <div className="px-4 py-3 rounded-xl bg-[#DD8B26]/15 border border-[#DD8B26]/55 text-sm nx-text-accent font-medium">
+        <div className="px-4 py-3 rounded-xl bg-[#E0A44D]/15 border border-[#E0A44D]/55 text-sm nx-text-accent font-medium">
           {notice || authError}
         </div>
       )}
@@ -104,7 +104,7 @@ export function SettingsView({
             <button
               type="button"
               onClick={() => void signOut()}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl nx-surface-elevated hover:border-[#DD8B26]/70 text-sm font-medium nx-text-primary cursor-pointer"
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl nx-surface-elevated hover:border-[#E0A44D]/70 text-sm font-medium nx-text-primary cursor-pointer"
             >
               <LogOut className="w-4 h-4" aria-hidden="true" />
               <span>Sign Out</span>
@@ -184,7 +184,7 @@ export function SettingsView({
               value={state.settings.dailyGoalMinutes}
               onChange={(e) => onUpdateDailyGoal(Number(e.target.value))}
               aria-label="Daily learning goal minutes"
-              className="flex-1 accent-[#DD8B26] cursor-pointer"
+              className="flex-1 accent-[#E0A44D] cursor-pointer"
             />
             <span className="font-mono tabular-nums text-base font-bold nx-text-primary w-24 text-right">
               {state.settings.dailyGoalMinutes} min
@@ -218,7 +218,7 @@ export function SettingsView({
               <span>Export JSON Backup</span>
             </button>
 
-            <label className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl nx-surface-elevated hover:border-[#DD8B26]/70 text-sm font-medium nx-text-primary cursor-pointer">
+            <label className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl nx-surface-elevated hover:border-[#E0A44D]/70 text-sm font-medium nx-text-primary cursor-pointer">
               <Upload className="w-4 h-4" aria-hidden="true" />
               <span>Import JSON</span>
               <input

@@ -200,7 +200,7 @@ export function ProjectsView({ projects, onSaveProject, onDeleteProject }: Proje
             <article
               key={proj.id}
               onClick={() => setSelected(proj)}
-              className="nx-surface rounded-2xl p-6 space-y-4 hover:border-[#DD8B26]/70 transition-all cursor-pointer flex flex-col justify-between"
+              className="nx-surface rounded-2xl p-6 space-y-4 hover:border-[#E0A44D]/70 transition-all cursor-pointer flex flex-col justify-between"
             >
               <div className="space-y-3">
                 <div className="flex items-start justify-between gap-3">
@@ -436,7 +436,7 @@ export function ProjectsView({ projects, onSaveProject, onDeleteProject }: Proje
                 />
               </label>
 
-              <label className="flex items-center justify-center gap-2 h-10 mt-auto rounded-xl nx-surface-elevated border-dashed hover:border-[#DD8B26]/70 text-xs font-medium nx-text-secondary cursor-pointer px-3">
+              <label className="flex items-center justify-center gap-2 h-10 mt-auto rounded-xl nx-surface-elevated border-dashed hover:border-[#E0A44D]/70 text-xs font-medium nx-text-secondary cursor-pointer px-3">
                 <ImagePlus className="w-4 h-4 nx-text-accent shrink-0" aria-hidden="true" />
                 <span className="truncate">{editing.attachmentName || 'Attach screenshot'}</span>
                 <input

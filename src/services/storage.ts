@@ -44,7 +44,11 @@ export function loadNexoraState(fallback: NexoraState): NexoraState {
       profile: {
         ...fallback.profile,
         ...(parsed.profile ?? {}),
-        bio: rawBio.replace(/I built NEXORA/g, 'I built Mockingjay'),
+        bio:
+          rawBio.startsWith('I built Mockingjay as my personal corner of the web') ||
+          rawBio.startsWith('I built NEXORA as my personal corner of the web')
+            ? fallback.profile.bio
+            : rawBio.replace(/I built NEXORA/g, 'I built Mockingjay'),
         journeyMilestones: rawMilestones.map((m) => ({
           ...m,
           title: m.title.replace(/NEXORA/g, 'Mockingjay'),

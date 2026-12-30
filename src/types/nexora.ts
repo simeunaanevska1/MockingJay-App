@@ -7,6 +7,7 @@
 export type PathId = 'cybersecurity' | 'cloud' | 'devops' | 'programming';
 
 export type ViewRoute =
+  | 'home'
   | 'dashboard'
   | 'paths'
   | 'roadmap'

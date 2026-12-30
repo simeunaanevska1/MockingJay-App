@@ -10,6 +10,19 @@ interface AboutViewProps {
   onSaveProfile: (profile: UserProfile) => void;
 }
 
+function renderBoldText(text: string) {
+  return text.split(/(\*\*[^*]+\*\*)/g).map((part, idx) => {
+    if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
+      return (
+        <strong key={idx} className="font-semibold nx-text-primary">
+          {part.slice(2, -2)}
+        </strong>
+      );
+    }
+    return <span key={idx}>{part}</span>;
+  });
+}
+
 export function AboutView({ profile, projects, goals, onSaveProfile }: AboutViewProps) {
   const { isOwner } = useAuth();
   const [editing, setEditing] = useState(false);
@@ -61,7 +74,7 @@ export function AboutView({ profile, projects, goals, onSaveProfile }: AboutView
           <button
             type="button"
             onClick={startEdit}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl nx-surface hover:border-[#DD8B26]/70 text-sm font-medium nx-text-primary cursor-pointer whitespace-nowrap shrink-0"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl nx-surface hover:border-[#E0A44D]/70 text-sm font-medium nx-text-primary cursor-pointer whitespace-nowrap shrink-0"
           >
             <Pencil className="w-4 h-4" aria-hidden="true" />
             <span>Edit Profile</span>
@@ -120,7 +133,7 @@ export function AboutView({ profile, projects, goals, onSaveProfile }: AboutView
           <label className="block space-y-1.5 text-xs font-medium nx-text-secondary">
             <span>Bio</span>
             <textarea
-              rows={3}
+              rows={8}
               value={draft.bio}
               onChange={(e) => setDraft({ ...draft, bio: e.target.value })}
               className="w-full p-3 rounded-xl nx-input text-sm font-normal resize-y"
@@ -188,7 +201,7 @@ export function AboutView({ profile, projects, goals, onSaveProfile }: AboutView
         <>
           {/* Hero Profile Card */}
           <section className="nx-surface rounded-2xl p-6 sm:p-8 flex flex-col md:flex-row gap-7 items-start">
-            <div className="w-28 h-28 sm:w-36 sm:h-36 rounded-2xl overflow-hidden border border-[#E5D854]/45 shrink-0 bg-[#1A1A1A]">
+            <div className="w-28 h-28 sm:w-36 sm:h-36 rounded-2xl overflow-hidden border border-[#D8B878]/45 shrink-0 bg-[#161B22]">
               <img
                 src={profile.avatarUrl}
                 alt={profile.name}
@@ -214,9 +227,15 @@ export function AboutView({ profile, projects, goals, onSaveProfile }: AboutView
                   {profile.location}
                 </span>
               </div>
-              <p className="text-sm sm:text-[15px] nx-text-secondary leading-relaxed max-w-3xl pt-1">
-                {profile.bio}
-              </p>
+              <div className="space-y-3 text-sm sm:text-[15px] nx-text-secondary leading-relaxed max-w-3xl pt-1">
+                {profile.bio
+                  .split(/\n{2,}/)
+                  .map((p) => p.trim())
+                  .filter(Boolean)
+                  .map((paragraph, idx) => (
+                    <p key={idx}>{renderBoldText(paragraph)}</p>
+                  ))}
+              </div>
               <div className="flex flex-wrap items-center gap-4 pt-2">
                 {profile.socialLinks.map((lk) => (
                   <a

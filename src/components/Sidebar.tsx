@@ -4,6 +4,7 @@ import {
   Code2,
   Compass,
   FolderGit2,
+  GraduationCap,
   LayoutGrid,
   NotebookPen,
   Settings,
@@ -16,6 +17,7 @@ import {
   CalendarDays,
   Layers,
 } from 'lucide-react';
+import { MockingjayLogo } from './MockingjayLogo';
 import type { ToolsTab, ViewRoute } from '../types/nexora';
 
 interface SidebarProps {
@@ -38,6 +40,7 @@ interface NavItemDef {
 }
 
 const MENU_ITEMS: NavItemDef[] = [
+  { id: 'home', label: "See what I'm Studying", icon: GraduationCap, view: 'home' },
   { id: 'dashboard', label: 'Dashboard', icon: LayoutGrid, view: 'dashboard' },
   { id: 'paths', label: 'Learning Paths', icon: Compass, view: 'paths' },
   { id: 'resources', label: 'Lectures & Library', icon: BookOpen, view: 'resources' },
@@ -105,18 +108,18 @@ export function Sidebar({
             className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all whitespace-nowrap cursor-pointer ${
               active
                 ? 'nx-btn-primary font-semibold shadow-sm'
-                : 'nx-text-secondary hover:bg-[#292929] hover:nx-text-primary'
+                : 'nx-text-secondary hover:bg-[#21262D] hover:nx-text-primary'
             }`}
           >
             <Icon
-              className={`w-[18px] h-[18px] shrink-0 ${active ? 'text-[#121212]' : 'nx-text-secondary'}`}
+              className={`w-[18px] h-[18px] shrink-0 ${active ? 'text-[#0D1117]' : 'nx-text-secondary'}`}
               aria-hidden="true"
             />
             <span className="truncate flex-1 text-left">{item.label}</span>
             {badgeCount > 0 && (
               <span
                 className={`px-1.5 py-0.5 min-w-[20px] rounded-md text-[11px] font-mono font-semibold text-center leading-none tabular-nums ${
-                  active ? 'bg-[#121212] text-[#DD8B26]' : 'bg-[#B22626] text-[#F4F4F5]'
+                  active ? 'bg-[#0D1117] text-[#E0A44D]' : 'bg-[#9E3A3E] text-[#F0F3F6]'
                 }`}
               >
                 {badgeCount}
@@ -138,15 +141,9 @@ export function Sidebar({
             onNavigate('dashboard');
             onCloseMobile();
           }}
-          className="flex items-center gap-3 cursor-pointer whitespace-nowrap shrink-0"
+          className="flex items-center gap-2.5 cursor-pointer whitespace-nowrap shrink-0"
         >
-          <div className="relative w-10 h-10 rounded-xl overflow-hidden bg-[#121212] border border-[#E5D854]/60 shrink-0 shadow-[0_0_12px_rgba(229,216,84,0.25)]">
-            <img
-              src="/assets/aistudio/mockingjay_gold_bird_logo.png"
-              alt="Mockingjay logo"
-              className="w-full h-full object-cover pointer-events-none select-none"
-            />
-          </div>
+          <MockingjayLogo className="w-8 h-8 shrink-0" />
           <span
             className="text-lg font-bold tracking-tight nx-text-primary"
             style={{ fontFamily: 'var(--font-display)' }}
@@ -179,7 +176,7 @@ export function Sidebar({
             onNavigate('tools', 'stats');
             onCloseMobile();
           }}
-          className="w-full text-left p-3.5 rounded-xl nx-surface hover:border-[#DD8B26]/60 transition-colors cursor-pointer"
+          className="w-full text-left p-3.5 rounded-xl nx-surface hover:border-[#E0A44D]/60 transition-colors cursor-pointer"
         >
           <div className="flex items-center justify-between text-xs mb-2">
             <span className="font-medium nx-text-secondary flex items-center gap-1.5">
@@ -190,7 +187,7 @@ export function Sidebar({
               {overallPercent}%
             </span>
           </div>
-          <div className="h-1.5 rounded-full bg-[#2C2C2E] overflow-hidden">
+          <div className="h-1.5 rounded-full bg-[#262D38] overflow-hidden">
             <div
               className="h-full rounded-full nx-progress-fill transition-all duration-300"
               style={{ width: `${overallPercent}%` }}

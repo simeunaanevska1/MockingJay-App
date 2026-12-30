@@ -587,6 +587,12 @@ export async function loadCloudWorkspace(fallback: NexoraState): Promise<{
       profile: {
         ...fallback.profile,
         ...rawProfile,
+        bio:
+          !rawProfile.bio ||
+          rawProfile.bio.startsWith('I built Mockingjay as my personal corner of the web') ||
+          rawProfile.bio.startsWith('I built NEXORA as my personal corner of the web')
+            ? fallback.profile.bio
+            : rawProfile.bio,
         hobbies: (rawProfile.hobbies ?? fallback.profile.hobbies).filter(
           (h) => h.trim().toLowerCase() !== 'romance'
         ),

@@ -3,6 +3,7 @@ import { CloudUpload } from 'lucide-react';
 import { Sidebar } from './components/Sidebar';
 import { TopBar } from './components/TopBar';
 import { GlobalSearchModal } from './components/GlobalSearchModal';
+import { LandingView } from './components/views/LandingView';
 import { DashboardView } from './components/views/DashboardView';
 import { LearningPathsView } from './components/views/LearningPathsView';
 import { RoadmapView } from './components/views/RoadmapView';
@@ -593,13 +594,13 @@ export default function App() {
 
         <main className="flex-1 w-full max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-10 py-8 space-y-6">
           {syncNotice && (
-            <div className="px-4 py-3 rounded-xl bg-[#DD8B26]/15 border border-[#DD8B26]/55 text-sm nx-text-accent font-medium">
+            <div className="px-4 py-3 rounded-xl bg-[#E0A44D]/15 border border-[#E0A44D]/55 text-sm nx-text-accent font-medium">
               {syncNotice}
             </div>
           )}
 
           {isOwner && cloudReady && !cloudInitialized && (
-            <div className="nx-surface rounded-2xl p-4 sm:p-5 border border-[#DD8B26]/60 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="nx-surface rounded-2xl p-4 sm:p-5 border border-[#E0A44D]/60 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="space-y-0.5">
                 <p className="text-sm font-semibold nx-text-primary">
                   Your cloud database is ready
@@ -618,6 +619,15 @@ export default function App() {
                 <span>{publishingCloud ? 'Publishing...' : 'Publish to Cloud'}</span>
               </button>
             </div>
+          )}
+
+          {activeView === 'home' && (
+            <LandingView
+              state={state}
+              theme={activeTheme}
+              onNavigate={navigate}
+              onOpenPath={openPath}
+            />
           )}
 
           {activeView === 'dashboard' && (
@@ -710,7 +720,6 @@ export default function App() {
           {activeView === 'tools' && (
             <ToolsView
               activeTab={activeToolsTab}
-              onChangeTab={setActiveToolsTab}
               state={state}
               onAddJournal={(entry: JournalEntry) => {
                 const uid = requireOwnerUid();

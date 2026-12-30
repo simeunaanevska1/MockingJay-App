@@ -218,11 +218,11 @@ export function ResourcesView({
             return (
               <article
                 key={res.id}
-                className="nx-surface rounded-2xl p-5 flex flex-col justify-between gap-4 hover:border-[#DD8B26]/65 transition-colors"
+                className="nx-surface rounded-2xl p-5 flex flex-col justify-between gap-4 hover:border-[#E0A44D]/65 transition-colors"
               >
                 <div className="space-y-3">
                   <div className="flex items-start justify-between gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-[#E5D854]/14 flex items-center justify-center nx-text-gold shrink-0">
+                    <div className="w-10 h-10 rounded-xl bg-[#D8B878]/14 flex items-center justify-center nx-text-gold shrink-0">
                       <Icon className="w-5 h-5" aria-hidden="true" />
                     </div>
                     {isOwner && (
@@ -307,7 +307,7 @@ export function ResourcesView({
               </button>
             </div>
 
-            <label className="flex flex-col items-center justify-center gap-1.5 p-5 rounded-xl border border-dashed border-[#DD8B26]/50 bg-[#DD8B26]/8 hover:bg-[#DD8B26]/14 cursor-pointer text-center">
+            <label className="flex flex-col items-center justify-center gap-1.5 p-5 rounded-xl border border-dashed border-[#E0A44D]/50 bg-[#E0A44D]/8 hover:bg-[#E0A44D]/14 cursor-pointer text-center">
               <Upload className="w-5 h-5 nx-text-accent" aria-hidden="true" />
               <span className="text-sm font-medium nx-text-primary">
                 {fileName ? `${fileName} (${fileSize})` : 'Attach PDF or document (optional)'}

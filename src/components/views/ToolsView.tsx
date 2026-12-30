@@ -1,20 +1,14 @@
 import { useMemo, useState } from 'react';
 import {
   Award,
-  BarChart3,
-  BookMarked,
-  CalendarDays,
   Check,
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
   Copy,
-  Layers,
   Plus,
   RotateCw,
   Search,
-  Target,
-  Terminal,
   Trash2,
 } from 'lucide-react';
 import { useAuth } from '../../contexts/AuthContext';
@@ -32,7 +26,6 @@ import type {
 
 interface ToolsViewProps {
   activeTab: ToolsTab;
-  onChangeTab: (tab: ToolsTab) => void;
   state: NexoraState;
   onAddJournal: (entry: JournalEntry) => void;
   onDeleteJournal: (id: string) => void;
@@ -48,18 +41,35 @@ interface ToolsViewProps {
   onDeleteGoal: (id: string) => void;
 }
 
-const TABS: { id: ToolsTab; label: string; icon: typeof BarChart3 }[] = [
-  { id: 'stats', label: 'Statistics', icon: BarChart3 },
-  { id: 'journal', label: 'Daily Journal', icon: CalendarDays },
-  { id: 'glossary', label: 'Glossary', icon: BookMarked },
-  { id: 'commands', label: 'Commands', icon: Terminal },
-  { id: 'revision', label: 'Revision Mode', icon: Layers },
-  { id: 'goals', label: 'Study Goals', icon: Target },
-];
+const TOOL_META: Record<ToolsTab, { title: string; subtitle: string }> = {
+  stats: {
+    title: 'Statistics',
+    subtitle: 'Track your lesson progress, weekly study minutes, and milestones.',
+  },
+  journal: {
+    title: 'Daily Journal',
+    subtitle: 'Write short reflections and key discoveries from each study session.',
+  },
+  glossary: {
+    title: 'Glossary',
+    subtitle: 'Build a personal reference dictionary of technical terms and definitions.',
+  },
+  commands: {
+    title: 'Command Library',
+    subtitle: 'Save and search useful Linux, networking, Docker, Git, and cloud commands.',
+  },
+  revision: {
+    title: 'Revision Mode',
+    subtitle: 'Review active flashcards and mark concepts once mastered.',
+  },
+  goals: {
+    title: 'Study Goals',
+    subtitle: 'Set target dates and track progress toward your learning milestones.',
+  },
+};
 
 export function ToolsView({
   activeTab,
-  onChangeTab,
   state,
   onAddJournal,
   onDeleteJournal,
@@ -189,40 +199,11 @@ export function ToolsView({
           className="text-3xl font-bold tracking-tight nx-text-primary"
           style={{ fontFamily: 'var(--font-display)' }}
         >
-          Learning Tools
+          {TOOL_META[activeTab].title}
         </h1>
         <p className="mt-1 text-sm sm:text-base nx-text-secondary">
-          Track study statistics, write daily reflections, review commands, and revise with flashcards.
+          {TOOL_META[activeTab].subtitle}
         </p>
-      </div>
-
-      {/* Tab Navigation */}
-      <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
-        {TABS.map((t) => {
-          const Icon = t.icon;
-          const active = activeTab === t.id;
-          return (
-            <button
-              key={t.id}
-              type="button"
-              onClick={() => {
-                onChangeTab(t.id);
-                setSearch('');
-              }}
-              className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-sm font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
-                active
-                  ? 'nx-btn-primary font-semibold'
-                  : 'nx-surface nx-text-secondary hover:nx-text-primary'
-              }`}
-            >
-              <Icon
-                className={`w-4 h-4 ${active ? 'text-[#121212]' : 'nx-text-secondary'}`}
-                aria-hidden="true"
-              />
-              <span>{t.label}</span>
-            </button>
-          );
-        })}
       </div>
 
       {/* STATISTICS */}
@@ -274,12 +255,12 @@ export function ToolsView({
                       <span className="text-[11px] font-mono tabular-nums nx-text-muted">
                         {day.minutes}m
                       </span>
-                      <div className="w-full max-w-[44px] flex-1 bg-[#2C2C2E]/65 rounded-xl flex items-end overflow-hidden">
+                      <div className="w-full max-w-[44px] flex-1 bg-[#262D38]/65 rounded-xl flex items-end overflow-hidden">
                         <div
                           className="w-full rounded-xl transition-all duration-300"
                           style={{
                             height: `${pct}%`,
-                            backgroundColor: hitGoal ? '#DD8B26' : '#B22626',
+                            backgroundColor: hitGoal ? '#E0A44D' : '#9E3A3E',
                           }}
                         />
                       </div>
@@ -304,7 +285,7 @@ export function ToolsView({
                           {st.percent}% ({st.completedLessons}/{st.totalLessons})
                         </span>
                       </div>
-                      <div className="h-2 rounded-full bg-[#2C2C2E] overflow-hidden">
+                      <div className="h-2 rounded-full bg-[#262D38] overflow-hidden">
                         <div
                           className="h-full rounded-full nx-progress-fill"
                           style={{ width: `${st.percent}%` }}
@@ -326,7 +307,7 @@ export function ToolsView({
                   key={a.title}
                   className={`p-4 rounded-xl border ${
                     a.unlocked
-                      ? 'bg-[#E5D854]/12 border-[#E5D854]/50'
+                      ? 'bg-[#D8B878]/12 border-[#D8B878]/50'
                       : 'nx-surface-elevated opacity-65'
                   } space-y-1.5`}
                 >
@@ -705,14 +686,14 @@ export function ToolsView({
                         </button>
                       )}
                     </div>
-                    <div className="flex items-center justify-between gap-3 px-4 py-2.5 rounded-xl bg-[#121212] border border-[#2C2C2E]">
-                      <code className="text-xs sm:text-sm font-mono text-[#F4F4F5] overflow-x-auto">
+                    <div className="flex items-center justify-between gap-3 px-4 py-2.5 rounded-xl bg-[#0D1117] border border-[#262D38]">
+                      <code className="text-xs sm:text-sm font-mono text-[#F0F3F6] overflow-x-auto">
                         {cmd.command}
                       </code>
                       <button
                         type="button"
                         onClick={() => handleCopy(cmd.id, cmd.command)}
-                        className="inline-flex items-center gap-1 text-xs text-[#A1A1AA] hover:text-[#F4F4F5] shrink-0 cursor-pointer"
+                        className="inline-flex items-center gap-1 text-xs text-[#A1A1AA] hover:text-[#F0F3F6] shrink-0 cursor-pointer"
                       >
                         <Copy className="w-3.5 h-3.5" aria-hidden="true" />
                         <span>{copiedId === cmd.id ? 'Copied' : 'Copy'}</span>
@@ -764,7 +745,7 @@ export function ToolsView({
                 <button
                   type="button"
                   onClick={() => setFlipped((f) => !f)}
-                  className="w-full min-h-[250px] p-8 rounded-2xl nx-surface hover:border-[#DD8B26]/70 transition-all flex flex-col items-center justify-center text-center gap-4 cursor-pointer"
+                  className="w-full min-h-[250px] p-8 rounded-2xl nx-surface hover:border-[#E0A44D]/70 transition-all flex flex-col items-center justify-center text-center gap-4 cursor-pointer"
                 >
                   <span className="text-xs font-medium nx-text-muted">
                     {activeCard.deck} · {flipped ? 'Answer' : 'Question (click to flip)'}
@@ -811,7 +792,7 @@ export function ToolsView({
                         onClick={() => onToggleFlashcardMastered(activeCard.id)}
                         className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold cursor-pointer ${
                           activeCard.mastered
-                            ? 'bg-[#E5D854]/16 nx-text-gold border border-[#E5D854]/50'
+                            ? 'bg-[#D8B878]/16 nx-text-gold border border-[#D8B878]/50'
                             : 'nx-btn-primary'
                         }`}
                       >
@@ -975,8 +956,8 @@ export function ToolsView({
                           isOwner ? 'cursor-pointer' : 'cursor-default'
                         } ${
                           goal.completed
-                            ? 'bg-[#E5D854] text-[#121212]'
-                            : `border border-[#A1A1AA]/50 text-transparent ${isOwner ? 'hover:border-[#DD8B26]' : ''}`
+                            ? 'bg-[#D8B878] text-[#0D1117]'
+                            : `border border-[#A1A1AA]/50 text-transparent ${isOwner ? 'hover:border-[#E0A44D]' : ''}`
                         }`}
                       >
                         <Check className="w-3.5 h-3.5 stroke-[2.75]" />
@@ -1020,10 +1001,10 @@ export function ToolsView({
                           const val = Number(e.target.value);
                           onUpdateGoal(goal.id, { progressPercent: val, completed: val === 100 });
                         }}
-                        className="flex-1 accent-[#DD8B26] cursor-pointer"
+                        className="flex-1 accent-[#E0A44D] cursor-pointer"
                       />
                     ) : (
-                      <div className="flex-1 h-2 rounded-full bg-[#2C2C2E] overflow-hidden">
+                      <div className="flex-1 h-2 rounded-full bg-[#262D38] overflow-hidden">
                         <div className="h-full rounded-full nx-progress-fill" style={{ width: `${goal.progressPercent}%` }} />
                       </div>
                     )}

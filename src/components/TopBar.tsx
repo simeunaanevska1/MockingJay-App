@@ -39,11 +39,11 @@ export function TopBar({
         <button
           type="button"
           onClick={onOpenSearch}
-          className="flex items-center gap-2.5 w-full max-w-md h-10 px-3.5 rounded-xl nx-input text-sm nx-text-muted hover:border-[#DD8B26]/75 focus:border-[#DD8B26] focus:ring-2 focus:ring-[#DD8B26]/25 transition-colors cursor-pointer min-w-0"
+          className="flex items-center gap-2.5 w-full max-w-md h-10 px-3.5 rounded-xl nx-input text-sm nx-text-muted hover:border-[#E0A44D]/75 focus:border-[#E0A44D] focus:ring-2 focus:ring-[#E0A44D]/25 transition-colors cursor-pointer min-w-0"
         >
           <Search className="w-4 h-4 shrink-0" aria-hidden="true" />
           <span className="truncate flex-1 text-left">Search lessons, notes, resources, labs...</span>
-          <kbd className="hidden sm:inline-block text-[11px] font-mono px-1.5 py-0.5 rounded-md bg-[#2C2C2E]/70 nx-text-muted shrink-0">
+          <kbd className="hidden sm:inline-block text-[11px] font-mono px-1.5 py-0.5 rounded-md bg-[#262D38]/70 nx-text-muted shrink-0">
             Ctrl K
           </kbd>
         </button>
@@ -53,7 +53,7 @@ export function TopBar({
       <div className="flex items-center gap-2 shrink-0">
         {authReady && !isOwner && (
           <span
-            className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#1A1A1A] border border-[#2C2C2E] text-xs font-medium nx-text-muted whitespace-nowrap"
+            className="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#161B22] border border-[#262D38] text-xs font-medium nx-text-muted whitespace-nowrap"
             title="Visitors have read-only access"
           >
             <Lock className="w-3.5 h-3.5 nx-text-gold" aria-hidden="true" />
@@ -68,7 +68,7 @@ export function TopBar({
               onClick={() => void signOut()}
               aria-label="Sign out"
               title={`Signed in as ${user.email ?? 'account'} (${isOwner ? 'Owner' : 'Read-only'}) — Click to sign out`}
-              className="h-9 px-3 rounded-xl nx-surface flex items-center gap-1.5 text-xs font-medium nx-text-secondary hover:nx-text-primary hover:border-[#DD8B26]/70 transition-colors cursor-pointer whitespace-nowrap"
+              className="h-9 px-3 rounded-xl nx-surface flex items-center gap-1.5 text-xs font-medium nx-text-secondary hover:nx-text-primary hover:border-[#E0A44D]/70 transition-colors cursor-pointer whitespace-nowrap"
             >
               <LogOut className="w-3.5 h-3.5" aria-hidden="true" />
               <span className="hidden sm:inline">{isOwner ? 'Owner · Sign out' : 'Sign out'}</span>
@@ -79,7 +79,7 @@ export function TopBar({
               onClick={() => void signIn()}
               aria-label="Owner sign in"
               title="Sign in with your Google account to edit Mockingjay"
-              className="h-9 px-3 rounded-xl nx-surface flex items-center gap-1.5 text-xs font-medium nx-text-accent hover:border-[#DD8B26] transition-colors cursor-pointer whitespace-nowrap"
+              className="h-9 px-3 rounded-xl nx-surface flex items-center gap-1.5 text-xs font-medium nx-text-accent hover:border-[#E0A44D] transition-colors cursor-pointer whitespace-nowrap"
             >
               <LogIn className="w-3.5 h-3.5" aria-hidden="true" />
               <span className="hidden sm:inline">Owner Sign In</span>
@@ -92,7 +92,7 @@ export function TopBar({
           onClick={onToggleTheme}
           aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
           title={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
-          className="w-9 h-9 rounded-xl nx-surface flex items-center justify-center nx-text-secondary hover:nx-text-primary hover:border-[#DD8B26]/70 transition-colors cursor-pointer"
+          className="w-9 h-9 rounded-xl nx-surface flex items-center justify-center nx-text-secondary hover:nx-text-primary hover:border-[#E0A44D]/70 transition-colors cursor-pointer"
         >
           {theme === 'dark' ? <Sun className="w-[18px] h-[18px]" /> : <Moon className="w-[18px] h-[18px]" />}
         </button>
@@ -102,7 +102,7 @@ export function TopBar({
           onClick={() => onNavigate('settings')}
           aria-label="Open settings"
           title="Settings"
-          className="w-9 h-9 rounded-xl nx-surface flex items-center justify-center nx-text-secondary hover:nx-text-primary hover:border-[#DD8B26]/70 transition-colors cursor-pointer"
+          className="w-9 h-9 rounded-xl nx-surface flex items-center justify-center nx-text-secondary hover:nx-text-primary hover:border-[#E0A44D]/70 transition-colors cursor-pointer"
         >
           <Settings className="w-[18px] h-[18px]" />
         </button>
@@ -112,7 +112,7 @@ export function TopBar({
           onClick={() => onNavigate('about')}
           aria-label="Open profile"
           title={userName}
-          className="w-9 h-9 rounded-full overflow-hidden border border-[#2C2C2E] hover:border-[#DD8B26] transition-colors shrink-0 cursor-pointer bg-[#1A1A1A]"
+          className="w-9 h-9 rounded-full overflow-hidden border border-[#262D38] hover:border-[#E0A44D] transition-colors shrink-0 cursor-pointer bg-[#161B22]"
         >
           <img
             src={avatarUrl}

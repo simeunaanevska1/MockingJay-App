@@ -73,22 +73,22 @@ export function DashboardView({
       </div>
 
       {/* Inspirational Quote Banner (Single Focal Anchor) */}
-      <section className="relative overflow-hidden rounded-2xl border border-[#2C2C2E] bg-[#121212] min-h-[210px] flex items-center">
+      <section className="relative overflow-hidden rounded-2xl border border-[#262D38] bg-[#0D1117] min-h-[210px] flex items-center">
         <img
           src="/src/assets/images/hero_quote_banner_1798479258607.jpg"
           alt="Fiery ember aurora over a calm night forest lake"
           className="nx-hero-ember absolute inset-0 w-full h-full object-cover object-center"
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#121212]/94 via-[#121212]/72 to-[#121212]/28" />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#0D1117]/94 via-[#0D1117]/72 to-[#0D1117]/28" />
         <div className="relative w-full p-6 sm:p-9 lg:p-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
           <div className="space-y-3 max-w-2xl">
             <blockquote
-              className="text-xl sm:text-2xl lg:text-[26px] font-semibold text-[#F4F4F5] tracking-tight leading-snug"
+              className="text-xl sm:text-2xl lg:text-[26px] font-semibold text-[#F0F3F6] tracking-tight leading-snug"
               style={{ fontFamily: 'var(--font-display)' }}
             >
               &ldquo;Small, consistent steps every day quietly build extraordinary skill.&rdquo;
             </blockquote>
-            <p className="text-sm text-[#B8B8BE]">
+            <p className="text-sm text-[#A7B1BC]">
               {lastLesson
                 ? `Continue in ${lastLesson.path.shortTitle}: ${lastLesson.lesson.title}`
                 : 'Choose a learning path below and build something meaningful today.'}
@@ -107,7 +107,7 @@ export function DashboardView({
               <button
                 type="button"
                 onClick={() => onOpenLesson(lastLesson.lesson.id)}
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#1A1A1A]/85 hover:bg-[#292929] border border-[#2C2C2E] text-[#F4F4F5] text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-[#161B22]/85 hover:bg-[#21262D] border border-[#262D38] text-[#F0F3F6] text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <Play className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>Continue lesson</span>
@@ -126,7 +126,7 @@ export function DashboardView({
               {state.settings.streakDays} days
             </p>
           </div>
-          <div className="w-10 h-10 rounded-xl bg-[#E5D854]/14 flex items-center justify-center nx-text-gold shrink-0">
+          <div className="w-10 h-10 rounded-xl bg-[#D8B878]/14 flex items-center justify-center nx-text-gold shrink-0">
             <Flame className="w-5 h-5" aria-hidden="true" />
           </div>
         </div>
@@ -144,14 +144,14 @@ export function DashboardView({
                 type="button"
                 onClick={() => onLogStudyMinutes(15)}
                 title="Log 15 minutes of study"
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#B22626]/20 border border-[#B22626] hover:bg-[#B22626] text-xs font-semibold text-[#F4F4F5] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#9E3A3E]/20 border border-[#9E3A3E] hover:bg-[#9E3A3E] text-xs font-semibold text-[#F0F3F6] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5" aria-hidden="true" />
                 <span>15m</span>
               </button>
             )}
           </div>
-          <div className="h-1.5 rounded-full bg-[#2C2C2E] overflow-hidden">
+          <div className="h-1.5 rounded-full bg-[#262D38] overflow-hidden">
             <div
               className="h-full rounded-full nx-progress-fill transition-all duration-300"
               style={{ width: `${dailyPct}%` }}
@@ -162,7 +162,7 @@ export function DashboardView({
         <button
           type="button"
           onClick={() => onNavigate('tools', 'stats')}
-          className="nx-surface rounded-2xl p-5 flex items-center justify-between gap-4 text-left hover:border-[#DD8B26]/70 transition-colors cursor-pointer"
+          className="nx-surface rounded-2xl p-5 flex items-center justify-between gap-4 text-left hover:border-[#E0A44D]/70 transition-colors cursor-pointer"
         >
           <div className="space-y-1">
             <p className="text-xs font-medium nx-text-muted">Completed Lessons</p>
@@ -170,7 +170,7 @@ export function DashboardView({
               {globalProgress.completedLessons}/{globalProgress.totalLessons}
             </p>
           </div>
-          <div className="w-10 h-10 rounded-xl bg-[#E5D854]/14 flex items-center justify-center nx-text-gold shrink-0">
+          <div className="w-10 h-10 rounded-xl bg-[#D8B878]/14 flex items-center justify-center nx-text-gold shrink-0">
             <CheckCircle2 className="w-5 h-5" aria-hidden="true" />
           </div>
         </button>
@@ -178,7 +178,7 @@ export function DashboardView({
         <button
           type="button"
           onClick={() => onNavigate('notes')}
-          className="nx-surface rounded-2xl p-5 flex items-center justify-between gap-4 text-left hover:border-[#DD8B26]/70 transition-colors cursor-pointer"
+          className="nx-surface rounded-2xl p-5 flex items-center justify-between gap-4 text-left hover:border-[#E0A44D]/70 transition-colors cursor-pointer"
         >
           <div className="space-y-1">
             <p className="text-xs font-medium nx-text-muted">Knowledge Base</p>
@@ -186,7 +186,7 @@ export function DashboardView({
               {state.notes.length} notes · {state.projects.length} labs
             </p>
           </div>
-          <div className="w-10 h-10 rounded-xl bg-[#E5D854]/14 flex items-center justify-center nx-text-gold shrink-0">
+          <div className="w-10 h-10 rounded-xl bg-[#D8B878]/14 flex items-center justify-center nx-text-gold shrink-0">
             <NotebookPen className="w-5 h-5" aria-hidden="true" />
           </div>
         </button>
@@ -213,20 +213,20 @@ export function DashboardView({
                 key={path.id}
                 type="button"
                 onClick={() => onOpenPath(path.id)}
-                className="group text-left nx-surface rounded-2xl overflow-hidden hover:border-[#DD8B26]/80 transition-all duration-200 cursor-pointer flex flex-col"
+                className="group text-left nx-surface rounded-2xl overflow-hidden hover:border-[#E0A44D]/80 transition-all duration-200 cursor-pointer flex flex-col"
               >
                 <div className="relative h-40 w-full">
                   <MediaBanner
                     src={path.imageUrl}
                     alt={`${path.title} learning path illustration`}
                     pathId={path.id}
-                    accentHex="#E5D854"
+                    accentHex="#D8B878"
                     className="h-full w-full"
                     imgClassName="group-hover:scale-[1.03] transition-transform duration-300"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#1A1A1A] via-[#1A1A1A]/35 to-transparent" />
-                  <div className="absolute top-3.5 left-4 w-9 h-9 rounded-xl bg-[#121212]/85 backdrop-blur-sm border border-[#E5D854]/40 flex items-center justify-center">
-                    <PathIcon pathId={path.id} className="w-5 h-5 text-[#E5D854]" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#161B22] via-[#161B22]/35 to-transparent" />
+                  <div className="absolute top-3.5 left-4 w-9 h-9 rounded-xl bg-[#0D1117]/85 backdrop-blur-sm border border-[#D8B878]/40 flex items-center justify-center">
+                    <PathIcon pathId={path.id} className="w-5 h-5 text-[#D8B878]" />
                   </div>
                 </div>
 
@@ -244,7 +244,7 @@ export function DashboardView({
                     </p>
                   </div>
 
-                  <div className="h-2 rounded-full bg-[#2C2C2E] overflow-hidden w-full">
+                  <div className="h-2 rounded-full bg-[#262D38] overflow-hidden w-full">
                     <div
                       className="h-full rounded-full nx-progress-fill transition-all duration-300"
                       style={{
@@ -294,7 +294,7 @@ export function DashboardView({
                   className="w-full py-3 flex items-center justify-between gap-3 text-left hover:opacity-90 transition-opacity cursor-pointer"
                 >
                   <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-9 h-9 rounded-lg bg-[#E5D854]/14 flex items-center justify-center nx-text-gold shrink-0">
+                    <div className="w-9 h-9 rounded-lg bg-[#D8B878]/14 flex items-center justify-center nx-text-gold shrink-0">
                       {item.kind === 'lesson' ? (
                         <Play className="w-4 h-4" aria-hidden="true" />
                       ) : item.kind === 'note' ? (
@@ -381,7 +381,7 @@ export function DashboardView({
                         {goal.progressPercent}%
                       </span>
                     </div>
-                    <div className="h-1.5 rounded-full bg-[#2C2C2E] overflow-hidden">
+                    <div className="h-1.5 rounded-full bg-[#262D38] overflow-hidden">
                       <div
                         className="h-full rounded-full nx-progress-fill"
                         style={{ width: `${goal.progressPercent}%` }}

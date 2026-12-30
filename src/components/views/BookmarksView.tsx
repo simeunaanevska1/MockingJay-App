@@ -98,7 +98,7 @@ export function BookmarksView({
             <button
               type="button"
               onClick={() => setShowCollectionInput((v) => !v)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl nx-surface text-sm font-medium nx-text-primary hover:border-[#DD8B26]/70 whitespace-nowrap cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl nx-surface text-sm font-medium nx-text-primary hover:border-[#E0A44D]/70 whitespace-nowrap cursor-pointer"
             >
               <FolderPlus className="w-4 h-4" aria-hidden="true" />
               <span>New Collection</span>
