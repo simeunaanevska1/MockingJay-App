@@ -10,7 +10,6 @@ import {
   Settings,
   Terminal,
   Target,
-  User,
   X,
   BarChart3,
   BookMarked,
@@ -59,7 +58,6 @@ const TOOL_ITEMS: NavItemDef[] = [
 ];
 
 const ACCOUNT_ITEMS: NavItemDef[] = [
-  { id: 'about', label: 'About Me', icon: User, view: 'about' },
   { id: 'settings', label: 'Settings', icon: Settings, view: 'settings' },
 ];
 

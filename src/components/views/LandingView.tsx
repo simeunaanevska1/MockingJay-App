@@ -1,17 +1,22 @@
+import { useState } from 'react';
 import {
   ArrowRight,
   BookOpen,
+  Pencil,
+  Save,
   SquarePen,
   SquareTerminal,
+  X,
 } from 'lucide-react';
 import heroTreeImg from '../../assets/images/landing_hero_tree_1798622843516.jpg';
-import type { NexoraState, PathId, ViewRoute } from '../../types/nexora';
+import type { NexoraState, PathId, UserProfile, ViewRoute } from '../../types/nexora';
 
 interface LandingViewProps {
   state: NexoraState;
   theme: 'dark' | 'light';
   onNavigate: (view: ViewRoute) => void;
   onOpenPath: (pathId: PathId) => void;
+  onSaveProfile: (profile: UserProfile) => void;
 }
 
 interface PillarDef {
@@ -80,13 +85,30 @@ const STUDY_CARDS: StudyCardDef[] = [
   },
 ];
 
+function renderBoldText(text: string) {
+  return text.split(/(\*\*[^*]+\*\*)/g).map((part, idx) => {
+    if (part.startsWith('**') && part.endsWith('**') && part.length > 4) {
+      return (
+        <strong key={idx} className="font-semibold nx-text-primary">
+          {part.slice(2, -2)}
+        </strong>
+      );
+    }
+    return <span key={idx}>{part}</span>;
+  });
+}
+
 export function LandingView({
   state,
   theme,
   onNavigate,
   onOpenPath,
+  onSaveProfile,
 }: LandingViewProps) {
   const isDark = theme === 'dark';
+  const [editingAbout, setEditingAbout] = useState(false);
+  const [draftName, setDraftName] = useState(state.profile.name);
+  const [draftBio, setDraftBio] = useState(state.profile.bio);
 
   const getPathStatus = (card: StudyCardDef) => {
     const mods = state.pathModules[card.pathId] ?? [];
@@ -104,6 +126,31 @@ export function LandingView({
       accent: card.highlightFallback,
     };
   };
+
+  const scrollToAbout = () => {
+    document.getElementById('about-me')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  const startEditAbout = () => {
+    setDraftName(state.profile.name);
+    setDraftBio(state.profile.bio);
+    setEditingAbout(true);
+  };
+
+  const handleSaveAbout = (e: React.FormEvent) => {
+    e.preventDefault();
+    onSaveProfile({
+      ...state.profile,
+      name: draftName.trim() || state.profile.name,
+      bio: draftBio,
+    });
+    setEditingAbout(false);
+  };
+
+  const bioParagraphs = (state.profile.bio || '')
+    .split(/\n{2,}/)
+    .map((p) => p.trim())
+    .filter(Boolean);
 
   return (
     <div className="space-y-12 sm:space-y-14 pb-6 nx-fade-in">
@@ -148,7 +195,7 @@ export function LandingView({
               </button>
               <button
                 type="button"
-                onClick={() => onNavigate('about')}
+                onClick={scrollToAbout}
                 className={`px-5 py-2.5 rounded-lg text-sm font-semibold border transition-colors cursor-pointer ${
                   isDark
                     ? 'bg-[#161B22] border-[#303846] text-[#F0F3F6] hover:border-[#E0A44D]'
@@ -286,8 +333,8 @@ export function LandingView({
         </div>
       </section>
 
-      {/* Section: About the Space */}
-      <section>
+      {/* Section: About Me (Name & Bio only) */}
+      <section id="about-me" className="scroll-mt-24">
         <div
           className={`relative rounded-2xl p-7 sm:p-9 border overflow-hidden ${
             isDark
@@ -305,49 +352,102 @@ export function LandingView({
             }}
           />
 
-          <div className="relative z-10 max-w-2xl space-y-5">
-            <h2
-              className="text-xl sm:text-2xl font-bold tracking-tight nx-text-primary"
-              style={{ fontFamily: 'var(--font-display)' }}
-            >
-              About the Space
-            </h2>
-            <p className="text-sm sm:text-base leading-relaxed nx-text-secondary">
-              Mockingjay is still growing. I&apos;m building it as I learn.
-              It&apos;s an open notebook, a personal laboratory, and a digital
-              garden where curiosity meets rigor.
-            </p>
+          <div className="relative z-10 max-w-3xl space-y-5">
+            <div className="flex items-start justify-between gap-4">
+              <div className="space-y-1">
+                <h2
+                  className="text-xl sm:text-2xl font-bold tracking-tight nx-text-primary"
+                  style={{ fontFamily: 'var(--font-display)' }}
+                >
+                  About Me
+                </h2>
+                {state.profile.name && !editingAbout && (
+                  <p className="text-sm font-semibold nx-text-accent">
+                    {state.profile.name}
+                  </p>
+                )}
+              </div>
 
-            <div className="flex items-center gap-4 pt-1">
-              <img
-                src={state.profile.avatarUrl}
-                alt={state.profile.name}
-                referrerPolicy="no-referrer"
-                className="w-11 h-11 rounded-full object-cover border border-[#262D38] shrink-0 bg-[#161B22]"
-              />
-              <p className="text-sm leading-relaxed nx-text-secondary">
-                Hi, I&apos;m {state.profile.name || 'the builder of Mockingjay'} — an
-                engineer and lifelong learner curious about how complex systems
-                work.
-              </p>
+              {!editingAbout && (
+                <button
+                  type="button"
+                  onClick={startEditAbout}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl nx-surface-elevated hover:border-[#E0A44D]/70 text-xs font-semibold nx-text-primary cursor-pointer shrink-0"
+                >
+                  <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Edit</span>
+                </button>
+              )}
             </div>
 
-            <div className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-2 text-sm font-medium">
-              <button
-                type="button"
-                onClick={() => onNavigate('paths')}
-                className="nx-text-accent hover:underline underline-offset-4 cursor-pointer"
-              >
-                View All Learning Paths
-              </button>
-              <button
-                type="button"
-                onClick={() => onNavigate('about')}
-                className="nx-text-secondary hover:text-[#E0A44D] transition-colors cursor-pointer"
-              >
-                Read About Me
-              </button>
-            </div>
+            {editingAbout ? (
+              <form onSubmit={handleSaveAbout} className="space-y-4">
+                <label className="block space-y-1.5 text-xs font-medium nx-text-secondary">
+                  <span>Name</span>
+                  <input
+                    type="text"
+                    value={draftName}
+                    onChange={(e) => setDraftName(e.target.value)}
+                    className="w-full h-10 px-3 rounded-xl nx-input text-sm font-normal"
+                  />
+                </label>
+
+                <label className="block space-y-1.5 text-xs font-medium nx-text-secondary">
+                  <span>Bio</span>
+                  <textarea
+                    rows={7}
+                    value={draftBio}
+                    onChange={(e) => setDraftBio(e.target.value)}
+                    className="w-full p-3 rounded-xl nx-input text-sm font-normal leading-relaxed"
+                  />
+                </label>
+
+                <div className="flex items-center gap-2.5 pt-1">
+                  <button
+                    type="submit"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl nx-btn-primary text-xs font-semibold cursor-pointer"
+                  >
+                    <Save className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Save</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setEditingAbout(false)}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl nx-surface-elevated text-xs font-medium nx-text-secondary hover:nx-text-primary cursor-pointer"
+                  >
+                    <X className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Cancel</span>
+                  </button>
+                </div>
+              </form>
+            ) : (
+              <div className="space-y-4">
+                {bioParagraphs.length > 0 ? (
+                  bioParagraphs.map((paragraph, idx) => (
+                    <p
+                      key={idx}
+                      className="text-sm sm:text-base leading-relaxed nx-text-secondary"
+                    >
+                      {renderBoldText(paragraph)}
+                    </p>
+                  ))
+                ) : (
+                  <p className="text-sm sm:text-base leading-relaxed nx-text-muted">
+                    No bio added yet. Click Edit to add your name and a short introduction.
+                  </p>
+                )}
+
+                <div className="pt-2 text-sm font-medium">
+                  <button
+                    type="button"
+                    onClick={() => onNavigate('paths')}
+                    className="nx-text-accent hover:underline underline-offset-4 cursor-pointer"
+                  >
+                    View All Learning Paths
+                  </button>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </section>

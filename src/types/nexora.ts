@@ -17,7 +17,6 @@ export type ViewRoute =
   | 'projects'
   | 'bookmarks'
   | 'tools'
-  | 'about'
   | 'settings';
 
 export type ToolsTab =

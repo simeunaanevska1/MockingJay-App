@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Sidebar } from './components/Sidebar';
 import { TopBar } from './components/TopBar';
 import { GlobalSearchModal } from './components/GlobalSearchModal';
+import { EditProfileModal } from './components/EditProfileModal';
 import { LandingView } from './components/views/LandingView';
 import { DashboardView } from './components/views/DashboardView';
 import { LearningPathsView } from './components/views/LearningPathsView';
@@ -12,7 +13,6 @@ import { ResourcesView } from './components/views/ResourcesView';
 import { ProjectsView } from './components/views/ProjectsView';
 import { BookmarksView } from './components/views/BookmarksView';
 import { ToolsView } from './components/views/ToolsView';
-import { AboutView } from './components/views/AboutView';
 import { SettingsView } from './components/views/SettingsView';
 import { useAuth } from './contexts/AuthContext';
 import { SEED_STATE } from './data/seedData';
@@ -86,6 +86,7 @@ export default function App() {
   const [selectedLessonId, setSelectedLessonId] = useState<string>('cyb-net-3');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [profileModalOpen, setProfileModalOpen] = useState(false);
   const [cloudLoading, setCloudLoading] = useState(false);
   const [cloudBusy, setCloudBusy] = useState(false);
   const [syncError, setSyncError] = useState<string | null>(null);
@@ -701,6 +702,7 @@ export default function App() {
           onToggleTheme={handleToggleTheme}
           onOpenSearch={() => setSearchOpen(true)}
           onOpenMobileMenu={() => setMobileMenuOpen(true)}
+          onOpenProfile={() => setProfileModalOpen(true)}
           onNavigate={navigate}
           avatarUrl={state.profile.avatarUrl}
           userName={state.profile.name}
@@ -737,6 +739,10 @@ export default function App() {
                   theme={state.settings.theme}
                   onNavigate={navigate}
                   onOpenPath={openPath}
+                  onSaveProfile={(profile: UserProfile) => {
+                    setState((prev) => ({ ...prev, profile }));
+                    runCloud((uid) => saveProfileDoc(uid, profile));
+                  }}
                 />
               )}
 
@@ -909,18 +915,6 @@ export default function App() {
                 />
               )}
 
-              {activeView === 'about' && (
-                <AboutView
-                  profile={state.profile}
-                  projects={state.projects}
-                  goals={state.goals}
-                  onSaveProfile={(profile: UserProfile) => {
-                    setState((prev) => ({ ...prev, profile }));
-                    runCloud((uid) => saveProfileDoc(uid, profile));
-                  }}
-                />
-              )}
-
               {activeView === 'settings' && (
                 <SettingsView
                   state={state}
@@ -969,6 +963,18 @@ export default function App() {
         state={state}
         onSelectLesson={openLesson}
         onNavigate={navigate}
+      />
+
+      <EditProfileModal
+        open={profileModalOpen && Boolean(user)}
+        profile={state.profile}
+        fallbackAvatarUrl={user?.photoURL ?? undefined}
+        userEmail={user?.email}
+        onClose={() => setProfileModalOpen(false)}
+        onSave={(profile: UserProfile) => {
+          setState((prev) => ({ ...prev, profile }));
+          runCloud((uid) => saveProfileDoc(uid, profile));
+        }}
       />
     </div>
   );

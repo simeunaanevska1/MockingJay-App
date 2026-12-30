@@ -7,6 +7,7 @@ interface TopBarProps {
   onToggleTheme: () => void;
   onOpenSearch: () => void;
   onOpenMobileMenu: () => void;
+  onOpenProfile: () => void;
   onNavigate: (view: ViewRoute) => void;
   avatarUrl: string;
   userName: string;
@@ -17,6 +18,7 @@ export function TopBar({
   onToggleTheme,
   onOpenSearch,
   onOpenMobileMenu,
+  onOpenProfile,
   onNavigate,
   avatarUrl,
   userName,
@@ -24,7 +26,7 @@ export function TopBar({
   const { user, authReady, signingIn, signInWithGoogle, signOutUser } = useAuth();
 
   const resolvedAvatar = user?.photoURL || avatarUrl;
-  const resolvedName = user?.displayName || userName;
+  const resolvedName = user?.displayName || userName || 'Profile';
 
   return (
     <header className="sticky top-0 z-20 h-16 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4 border-b nx-divider backdrop-blur-md bg-[var(--nx-bg)]/85">
@@ -52,7 +54,7 @@ export function TopBar({
         </button>
       </div>
 
-      {/* Right: Auth, Theme switch, Settings, Profile */}
+      {/* Right: Auth, Theme switch, Settings, and Profile (signed-in only) */}
       <div className="flex items-center gap-2 shrink-0">
         {authReady && !user && (
           <button
@@ -99,24 +101,26 @@ export function TopBar({
           <Settings className="w-[18px] h-[18px]" />
         </button>
 
-        <button
-          type="button"
-          onClick={() => onNavigate('about')}
-          aria-label="Open profile"
-          title={resolvedName}
-          className="w-9 h-9 rounded-full overflow-hidden border border-[#262D38] hover:border-[#E0A44D] transition-colors shrink-0 cursor-pointer bg-[#161B22] flex items-center justify-center text-xs font-semibold nx-text-accent"
-        >
-          {resolvedAvatar ? (
-            <img
-              src={resolvedAvatar}
-              alt={resolvedName}
-              referrerPolicy="no-referrer"
-              className="w-full h-full object-cover"
-            />
-          ) : (
-            <span>{(resolvedName || 'U').charAt(0).toUpperCase()}</span>
-          )}
-        </button>
+        {authReady && user && (
+          <button
+            type="button"
+            onClick={onOpenProfile}
+            aria-label="Edit profile"
+            title={`Edit profile (${resolvedName})`}
+            className="w-9 h-9 rounded-full overflow-hidden border border-[#262D38] hover:border-[#E0A44D] transition-colors shrink-0 cursor-pointer bg-[#161B22] flex items-center justify-center text-xs font-semibold nx-text-accent"
+          >
+            {resolvedAvatar ? (
+              <img
+                src={resolvedAvatar}
+                alt={resolvedName}
+                referrerPolicy="no-referrer"
+                className="w-full h-full object-cover"
+              />
+            ) : (
+              <span>{resolvedName.charAt(0).toUpperCase()}</span>
+            )}
+          </button>
+        )}
       </div>
     </header>
   );
