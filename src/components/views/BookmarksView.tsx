@@ -1,6 +1,5 @@
 import { useMemo, useState } from 'react';
 import { ExternalLink, FolderPlus, Plus, Search, Trash2, X } from 'lucide-react';
-import { useAuth } from '../../contexts/AuthContext';
 import { generateId } from '../../utils/progress';
 import type { BookmarkItem } from '../../types/nexora';
 
@@ -19,7 +18,6 @@ export function BookmarksView({
   onDeleteBookmark,
   onAddCollection,
 }: BookmarksViewProps) {
-  const { isOwner } = useAuth();
   const [query, setQuery] = useState('');
   const [activeCollection, setActiveCollection] = useState<string>('All');
   const [showModal, setShowModal] = useState(false);
@@ -93,26 +91,24 @@ export function BookmarksView({
           </p>
         </div>
 
-        {isOwner && (
-          <div className="flex items-center gap-2 self-start sm:self-auto">
-            <button
-              type="button"
-              onClick={() => setShowCollectionInput((v) => !v)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl nx-surface text-sm font-medium nx-text-primary hover:border-[#E0A44D]/70 whitespace-nowrap cursor-pointer"
-            >
-              <FolderPlus className="w-4 h-4" aria-hidden="true" />
-              <span>New Collection</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setShowModal(true)}
-              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl nx-btn-primary text-sm font-semibold whitespace-nowrap cursor-pointer"
-            >
-              <Plus className="w-4 h-4" aria-hidden="true" />
-              <span>Save Bookmark</span>
-            </button>
-          </div>
-        )}
+        <div className="flex items-center gap-2 self-start sm:self-auto">
+          <button
+            type="button"
+            onClick={() => setShowCollectionInput((v) => !v)}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl nx-surface text-sm font-medium nx-text-primary hover:border-[#E0A44D]/70 whitespace-nowrap cursor-pointer"
+          >
+            <FolderPlus className="w-4 h-4" aria-hidden="true" />
+            <span>New Collection</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setShowModal(true)}
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl nx-btn-primary text-sm font-semibold whitespace-nowrap cursor-pointer"
+          >
+            <Plus className="w-4 h-4" aria-hidden="true" />
+            <span>Save Bookmark</span>
+          </button>
+        </div>
       </div>
 
       {showCollectionInput && (
@@ -180,16 +176,14 @@ export function BookmarksView({
                   <div className="text-xs nx-text-muted">
                     {bm.collection} · {bm.category}
                   </div>
-                  {isOwner && (
-                    <button
-                      type="button"
-                      onClick={() => onDeleteBookmark(bm.id)}
-                      aria-label="Delete bookmark"
-                      className="p-1 nx-text-muted hover:text-rose-400 cursor-pointer"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
-                  )}
+                  <button
+                    type="button"
+                    onClick={() => onDeleteBookmark(bm.id)}
+                    aria-label="Delete bookmark"
+                    className="p-1 nx-text-muted hover:text-rose-400 cursor-pointer"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
                 </div>
                 <h3 className="text-base font-bold nx-text-primary">{bm.title}</h3>
                 {bm.description && (

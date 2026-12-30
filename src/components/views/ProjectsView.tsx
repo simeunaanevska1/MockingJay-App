@@ -10,7 +10,6 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
-import { useAuth } from '../../contexts/AuthContext';
 import { formatShortDate, generateId } from '../../utils/progress';
 import type { ProjectCategory, ProjectItem, ProjectStatus } from '../../types/nexora';
 
@@ -34,7 +33,6 @@ interface ProjectsViewProps {
 }
 
 export function ProjectsView({ projects, onSaveProject, onDeleteProject }: ProjectsViewProps) {
-  const { isOwner } = useAuth();
   const [query, setQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<'All' | ProjectStatus>('All');
   const [categoryFilter, setCategoryFilter] = useState<'All' | ProjectCategory>('All');
@@ -140,16 +138,14 @@ export function ProjectsView({ projects, onSaveProject, onDeleteProject }: Proje
           </p>
         </div>
 
-        {isOwner && (
-          <button
-            type="button"
-            onClick={openNew}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl nx-btn-primary text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer self-start sm:self-auto"
-          >
-            <Plus className="w-4 h-4" aria-hidden="true" />
-            <span>New Project / Lab</span>
-          </button>
-        )}
+        <button
+          type="button"
+          onClick={openNew}
+          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl nx-btn-primary text-sm font-semibold whitespace-nowrap shrink-0 cursor-pointer self-start sm:self-auto"
+        >
+          <Plus className="w-4 h-4" aria-hidden="true" />
+          <span>New Project / Lab</span>
+        </button>
       </div>
 
       {/* Filters */}
@@ -215,29 +211,27 @@ export function ProjectsView({ projects, onSaveProject, onDeleteProject }: Proje
                       {proj.status}
                     </span>
                   </div>
-                  {isOwner && (
-                    <div className="flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
-                      <button
-                        type="button"
-                        onClick={() => openEdit(proj)}
-                        aria-label="Edit project"
-                        className="p-1.5 rounded-lg nx-text-muted hover:nx-text-primary cursor-pointer"
-                      >
-                        <Pencil className="w-4 h-4" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          onDeleteProject(proj.id);
-                          if (selected?.id === proj.id) setSelected(null);
-                        }}
-                        aria-label="Delete project"
-                        className="p-1.5 rounded-lg nx-text-muted hover:text-rose-400 cursor-pointer"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
-                    </div>
-                  )}
+                  <div className="flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
+                    <button
+                      type="button"
+                      onClick={() => openEdit(proj)}
+                      aria-label="Edit project"
+                      className="p-1.5 rounded-lg nx-text-muted hover:nx-text-primary cursor-pointer"
+                    >
+                      <Pencil className="w-4 h-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onDeleteProject(proj.id);
+                        if (selected?.id === proj.id) setSelected(null);
+                      }}
+                      aria-label="Delete project"
+                      className="p-1.5 rounded-lg nx-text-muted hover:text-rose-400 cursor-pointer"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
                 </div>
 
                 <div>
@@ -320,16 +314,14 @@ export function ProjectsView({ projects, onSaveProject, onDeleteProject }: Proje
               ) : (
                 <span className="text-xs nx-text-muted">Updated {formatShortDate(selected.updatedAt)}</span>
               )}
-              {isOwner && (
-                <button
-                  type="button"
-                  onClick={() => openEdit(selected)}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl nx-btn-primary text-sm font-semibold cursor-pointer"
-                >
-                  <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>Edit</span>
-                </button>
-              )}
+              <button
+                type="button"
+                onClick={() => openEdit(selected)}
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl nx-btn-primary text-sm font-semibold cursor-pointer"
+              >
+                <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Edit</span>
+              </button>
             </div>
           </div>
         </div>

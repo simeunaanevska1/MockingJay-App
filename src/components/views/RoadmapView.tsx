@@ -10,7 +10,6 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
-import { useAuth } from '../../contexts/AuthContext';
 import { MediaBanner } from '../MediaBanner';
 import { PathIcon } from '../PathIcon';
 import { generateId, getModuleProgress, getPathProgress } from '../../utils/progress';
@@ -54,7 +53,6 @@ export function RoadmapView({
   onAddLesson,
   onDeleteLesson,
 }: RoadmapViewProps) {
-  const { isOwner } = useAuth();
   const [statusFilter, setStatusFilter] = useState<'All' | ProgressStatus>('All');
   const [showModuleModal, setShowModuleModal] = useState(false);
   const [modTitle, setModTitle] = useState('');
@@ -193,17 +191,15 @@ export function RoadmapView({
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex flex-wrap items-center gap-3">
           <h2 className="text-xl font-bold nx-text-primary">Modules</h2>
-          {isOwner && (
-            <button
-              type="button"
-              onClick={() => setShowModuleModal(true)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-semibold text-[#0D1117] hover:brightness-105 transition-all whitespace-nowrap shrink-0 cursor-pointer"
-              style={{ backgroundColor: path.accentHex }}
-            >
-              <Plus className="w-4 h-4" aria-hidden="true" />
-              <span>Create Module</span>
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={() => setShowModuleModal(true)}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-sm font-semibold text-[#0D1117] hover:brightness-105 transition-all whitespace-nowrap shrink-0 cursor-pointer"
+            style={{ backgroundColor: path.accentHex }}
+          >
+            <Plus className="w-4 h-4" aria-hidden="true" />
+            <span>Create Module</span>
+          </button>
         </div>
 
         {modules.length > 0 && (
@@ -232,22 +228,18 @@ export function RoadmapView({
           <div className="space-y-1.5 max-w-md mx-auto">
             <p className="text-base font-semibold nx-text-primary">No modules yet</p>
             <p className="text-sm nx-text-muted">
-              {isOwner
-                ? `Build your own ${path.title} roadmap by creating your first module.`
-                : `No ${path.title} modules have been published yet.`}
+              Build your own {path.title} roadmap by creating your first module.
             </p>
           </div>
-          {isOwner && (
-            <button
-              type="button"
-              onClick={() => setShowModuleModal(true)}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold text-[#0D1117] hover:brightness-105 cursor-pointer"
-              style={{ backgroundColor: path.accentHex }}
-            >
-              <Plus className="w-4 h-4" aria-hidden="true" />
-              <span>Create First Module</span>
-            </button>
-          )}
+          <button
+            type="button"
+            onClick={() => setShowModuleModal(true)}
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold text-[#0D1117] hover:brightness-105 cursor-pointer"
+            style={{ backgroundColor: path.accentHex }}
+          >
+            <Plus className="w-4 h-4" aria-hidden="true" />
+            <span>Create First Module</span>
+          </button>
         </div>
       ) : visibleModules.length === 0 ? (
         <div className="nx-surface rounded-2xl p-10 text-center">
@@ -299,16 +291,14 @@ export function RoadmapView({
                       </div>
                     </div>
 
-                    {isOwner && (
-                      <button
-                        type="button"
-                        onClick={() => onDeleteModule(mod.id)}
-                        aria-label={`Delete module ${mod.title}`}
-                        className="p-2 rounded-lg nx-text-muted hover:text-rose-400 cursor-pointer"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
-                    )}
+                    <button
+                      type="button"
+                      onClick={() => onDeleteModule(mod.id)}
+                      aria-label={`Delete module ${mod.title}`}
+                      className="p-2 rounded-lg nx-text-muted hover:text-rose-400 cursor-pointer"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
                   </div>
                 </div>
 
@@ -319,16 +309,14 @@ export function RoadmapView({
                       <p className="text-xs nx-text-muted">
                         No lessons in this module yet.
                       </p>
-                      {isOwner && (
-                        <button
-                          type="button"
-                          onClick={() => setLessonTargetModule(mod)}
-                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg nx-surface-elevated hover:border-[#E0A44D]/70 text-xs font-medium nx-text-primary cursor-pointer self-start sm:self-auto"
-                        >
-                          <Plus className="w-3.5 h-3.5" aria-hidden="true" />
-                          <span>Add Lesson</span>
-                        </button>
-                      )}
+                      <button
+                        type="button"
+                        onClick={() => setLessonTargetModule(mod)}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg nx-surface-elevated hover:border-[#E0A44D]/70 text-xs font-medium nx-text-primary cursor-pointer self-start sm:self-auto"
+                      >
+                        <Plus className="w-3.5 h-3.5" aria-hidden="true" />
+                        <span>Add Lesson</span>
+                      </button>
                     </div>
                   ) : (
                     <>
@@ -343,14 +331,13 @@ export function RoadmapView({
                               <div className="flex items-start sm:items-center gap-3.5 min-w-0 flex-1">
                                 <button
                                   type="button"
-                                  disabled={!isOwner}
-                                  onClick={() => isOwner && onToggleLessonComplete(lesson.id)}
+                                  onClick={() => onToggleLessonComplete(lesson.id)}
                                   aria-label={
                                     completed
                                       ? `Mark ${lesson.title} as incomplete`
                                       : `Mark ${lesson.title} as complete`
                                   }
-                                  className={`mt-0.5 sm:mt-0 shrink-0 ${isOwner ? 'cursor-pointer transition-transform active:scale-95' : 'cursor-default'}`}
+                                  className="mt-0.5 sm:mt-0 shrink-0 cursor-pointer transition-transform active:scale-95"
                                 >
                                   {completed ? (
                                     <span
@@ -360,7 +347,7 @@ export function RoadmapView({
                                       <Check className="w-3.5 h-3.5 stroke-[2.75]" />
                                     </span>
                                   ) : (
-                                    <Circle className={`w-6 h-6 nx-text-muted ${isOwner ? 'hover:text-[#E0A44D]' : ''}`} />
+                                    <Circle className="w-6 h-6 nx-text-muted hover:text-[#E0A44D]" />
                                   )}
                                 </button>
 
@@ -405,34 +392,30 @@ export function RoadmapView({
                                   <span>{completed ? 'Review' : 'Open lesson'}</span>
                                   <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
                                 </button>
-                                {isOwner && (
-                                  <button
-                                    type="button"
-                                    onClick={() => onDeleteLesson(mod.id, lesson.id)}
-                                    aria-label={`Delete lesson ${lesson.title}`}
-                                    className="p-1.5 rounded-lg nx-text-muted hover:text-rose-400 cursor-pointer"
-                                  >
-                                    <Trash2 className="w-3.5 h-3.5" />
-                                  </button>
-                                )}
+                                <button
+                                  type="button"
+                                  onClick={() => onDeleteLesson(mod.id, lesson.id)}
+                                  aria-label={`Delete lesson ${lesson.title}`}
+                                  className="p-1.5 rounded-lg nx-text-muted hover:text-rose-400 cursor-pointer"
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" />
+                                </button>
                               </div>
                             </div>
                           );
                         })}
                       </div>
 
-                      {isOwner && (
-                        <div className="pt-2">
-                          <button
-                            type="button"
-                            onClick={() => setLessonTargetModule(mod)}
-                            className="inline-flex items-center gap-1.5 text-xs font-medium nx-text-accent hover:opacity-80 cursor-pointer"
-                          >
-                            <Plus className="w-3.5 h-3.5" aria-hidden="true" />
-                            <span>Add another lesson</span>
-                          </button>
-                        </div>
-                      )}
+                      <div className="pt-2">
+                        <button
+                          type="button"
+                          onClick={() => setLessonTargetModule(mod)}
+                          className="inline-flex items-center gap-1.5 text-xs font-medium nx-text-accent hover:opacity-80 cursor-pointer"
+                        >
+                          <Plus className="w-3.5 h-3.5" aria-hidden="true" />
+                          <span>Add another lesson</span>
+                        </button>
+                      </div>
                     </>
                   )}
                 </div>

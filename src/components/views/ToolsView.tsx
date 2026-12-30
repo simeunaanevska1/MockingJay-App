@@ -11,7 +11,6 @@ import {
   Search,
   Trash2,
 } from 'lucide-react';
-import { useAuth } from '../../contexts/AuthContext';
 import { LEARNING_PATHS } from '../../data/curriculum';
 import { formatShortDate, generateId, getGlobalProgress, getPathProgress } from '../../utils/progress';
 import type {
@@ -84,7 +83,6 @@ export function ToolsView({
   onUpdateGoal,
   onDeleteGoal,
 }: ToolsViewProps) {
-  const { isOwner } = useAuth();
   const [search, setSearch] = useState('');
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
@@ -332,7 +330,6 @@ export function ToolsView({
       {/* DAILY LEARNING JOURNAL */}
       {activeTab === 'journal' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          {isOwner && (
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -413,14 +410,13 @@ export function ToolsView({
               <span>Save Journal Entry</span>
             </button>
           </form>
-          )}
 
-          <div className={`${isOwner ? 'lg:col-span-7' : 'lg:col-span-12'} space-y-4`}>
+          <div className="lg:col-span-7 space-y-4">
             {state.journal.length === 0 ? (
               <div className="nx-surface rounded-2xl p-12 text-center space-y-1.5">
                 <p className="text-sm font-medium nx-text-primary">No journal entries yet</p>
                 <p className="text-xs nx-text-muted">
-                  {isOwner ? 'Use the form to log what you studied and discovered today.' : 'No study logs have been published yet.'}
+                  Use the form to log what you studied and discovered today.
                 </p>
               </div>
             ) : (
@@ -433,16 +429,14 @@ export function ToolsView({
                       </p>
                       <h3 className="text-base font-bold nx-text-primary mt-0.5">{entry.title}</h3>
                     </div>
-                    {isOwner && (
-                      <button
-                        type="button"
-                        onClick={() => onDeleteJournal(entry.id)}
-                        aria-label="Delete journal entry"
-                        className="p-1.5 nx-text-muted hover:text-rose-400 cursor-pointer"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
-                    )}
+                    <button
+                      type="button"
+                      onClick={() => onDeleteJournal(entry.id)}
+                      aria-label="Delete journal entry"
+                      className="p-1.5 nx-text-muted hover:text-rose-400 cursor-pointer"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
                   </div>
                   <p className="text-sm nx-text-secondary leading-relaxed">{entry.summary}</p>
                   {entry.discoveries && (
@@ -461,7 +455,6 @@ export function ToolsView({
       {activeTab === 'glossary' && (
         <div className="space-y-5">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-            {isOwner && (
             <form
               onSubmit={(e) => {
                 e.preventDefault();
@@ -517,9 +510,8 @@ export function ToolsView({
                 Add to Glossary
               </button>
             </form>
-            )}
 
-            <div className={`${isOwner ? 'lg:col-span-8' : 'lg:col-span-12'} space-y-4`}>
+            <div className="lg:col-span-8 space-y-4">
               <div className="relative">
                 <Search className="w-4 h-4 nx-text-muted absolute left-3.5 top-1/2 -translate-y-1/2" aria-hidden="true" />
                 <input
@@ -535,7 +527,7 @@ export function ToolsView({
                 <div className="nx-surface rounded-2xl p-12 text-center space-y-1.5">
                   <p className="text-sm font-medium nx-text-primary">No glossary terms yet</p>
                   <p className="text-xs nx-text-muted">
-                    {isOwner ? 'Add technical terms and definitions on the left to build your reference.' : 'No glossary terms have been published yet.'}
+                    Add technical terms and definitions on the left to build your reference.
                   </p>
                 </div>
               ) : (
@@ -552,16 +544,14 @@ export function ToolsView({
                           <p className="text-xs nx-text-muted pt-0.5">Example: {item.example}</p>
                         )}
                       </div>
-                      {isOwner && (
-                        <button
-                          type="button"
-                          onClick={() => onDeleteGlossary(item.id)}
-                          aria-label={`Delete ${item.term}`}
-                          className="p-1.5 nx-text-muted hover:text-rose-400 cursor-pointer shrink-0"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
-                      )}
+                      <button
+                        type="button"
+                        onClick={() => onDeleteGlossary(item.id)}
+                        aria-label={`Delete ${item.term}`}
+                        className="p-1.5 nx-text-muted hover:text-rose-400 cursor-pointer shrink-0"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
                     </div>
                   ))}
                 </div>
@@ -574,7 +564,6 @@ export function ToolsView({
       {/* COMMAND LIBRARY */}
       {activeTab === 'commands' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          {isOwner && (
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -632,9 +621,8 @@ export function ToolsView({
               Add Command
             </button>
           </form>
-          )}
 
-          <div className={`${isOwner ? 'lg:col-span-8' : 'lg:col-span-12'} space-y-4`}>
+          <div className="lg:col-span-8 space-y-4">
             <div className="flex flex-col sm:flex-row gap-3">
               <div className="relative flex-1">
                 <Search className="w-4 h-4 nx-text-muted absolute left-3.5 top-1/2 -translate-y-1/2" aria-hidden="true" />
@@ -663,7 +651,7 @@ export function ToolsView({
               <div className="nx-surface rounded-2xl p-12 text-center space-y-1.5">
                 <p className="text-sm font-medium nx-text-primary">No commands saved yet</p>
                 <p className="text-xs nx-text-muted">
-                  {isOwner ? 'Save useful Linux, Git, Docker, or networking commands using the form.' : 'No commands have been published yet.'}
+                  Save useful Linux, Git, Docker, or networking commands using the form.
                 </p>
               </div>
             ) : (
@@ -675,16 +663,14 @@ export function ToolsView({
                         <span className="text-xs nx-text-muted">{cmd.category}</span>
                         <h3 className="text-sm font-semibold nx-text-primary">{cmd.title}</h3>
                       </div>
-                      {isOwner && (
-                        <button
-                          type="button"
-                          onClick={() => onDeleteCommand(cmd.id)}
-                          aria-label="Delete command"
-                          className="p-1 nx-text-muted hover:text-rose-400 cursor-pointer"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
-                      )}
+                      <button
+                        type="button"
+                        onClick={() => onDeleteCommand(cmd.id)}
+                        aria-label="Delete command"
+                        className="p-1 nx-text-muted hover:text-rose-400 cursor-pointer"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
                     </div>
                     <div className="flex items-center justify-between gap-3 px-4 py-2.5 rounded-xl bg-[#0D1117] border border-[#262D38]">
                       <code className="text-xs sm:text-sm font-mono text-[#F0F3F6] overflow-x-auto">
@@ -711,7 +697,7 @@ export function ToolsView({
       {/* REVISION MODE (FLASHCARDS) */}
       {activeTab === 'revision' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          <div className={`${isOwner ? 'lg:col-span-7' : 'lg:col-span-12'} space-y-4`}>
+          <div className="lg:col-span-7 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-1.5 overflow-x-auto">
                 {decks.map((d) => (
@@ -785,44 +771,41 @@ export function ToolsView({
                     </button>
                   </div>
 
-                  {isOwner && (
-                    <div className="flex items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() => onToggleFlashcardMastered(activeCard.id)}
-                        className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold cursor-pointer ${
-                          activeCard.mastered
-                            ? 'bg-[#D8B878]/16 nx-text-gold border border-[#D8B878]/50'
-                            : 'nx-btn-primary'
-                        }`}
-                      >
-                        <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
-                        <span>{activeCard.mastered ? 'Mastered' : 'Mark Mastered'}</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          onDeleteFlashcard(activeCard.id);
-                          setFlipped(false);
-                          setCardIndex(0);
-                        }}
-                        aria-label="Delete flashcard"
-                        className="p-2 rounded-xl nx-surface nx-text-muted hover:text-rose-400 cursor-pointer"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
-                    </div>
-                  )}
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => onToggleFlashcardMastered(activeCard.id)}
+                      className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-sm font-semibold cursor-pointer ${
+                        activeCard.mastered
+                          ? 'bg-[#D8B878]/16 nx-text-gold border border-[#D8B878]/50'
+                          : 'nx-btn-primary'
+                      }`}
+                    >
+                      <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
+                      <span>{activeCard.mastered ? 'Mastered' : 'Mark Mastered'}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onDeleteFlashcard(activeCard.id);
+                        setFlipped(false);
+                        setCardIndex(0);
+                      }}
+                      aria-label="Delete flashcard"
+                      className="p-2 rounded-xl nx-surface nx-text-muted hover:text-rose-400 cursor-pointer"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
+                  </div>
                 </div>
               </div>
             ) : (
               <div className="nx-surface rounded-2xl p-12 text-center text-sm nx-text-muted">
-                {isOwner ? 'No flashcards in this deck yet. Create one on the right.' : 'No flashcards have been published yet.'}
+                No flashcards in this deck yet. Create one on the right.
               </div>
             )}
           </div>
 
-          {isOwner && (
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -870,14 +853,12 @@ export function ToolsView({
               Add Flashcard
             </button>
           </form>
-          )}
         </div>
       )}
 
       {/* STUDY GOALS */}
       {activeTab === 'goals' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-          {isOwner && (
           <form
             onSubmit={(e) => {
               e.preventDefault();
@@ -926,14 +907,13 @@ export function ToolsView({
               Add Goal
             </button>
           </form>
-          )}
 
-          <div className={`${isOwner ? 'lg:col-span-8' : 'lg:col-span-12'} space-y-4`}>
+          <div className="lg:col-span-8 space-y-4">
             {state.goals.length === 0 ? (
               <div className="nx-surface rounded-2xl p-12 text-center space-y-1.5">
                 <p className="text-sm font-medium nx-text-primary">No study goals yet</p>
                 <p className="text-xs nx-text-muted">
-                  {isOwner ? 'Create your first goal on the left to track your target date and progress.' : 'No study goals have been published yet.'}
+                  Create your first goal on the left to track your target date and progress.
                 </p>
               </div>
             ) : (
@@ -943,21 +923,17 @@ export function ToolsView({
                     <div className="flex items-start gap-3">
                       <button
                         type="button"
-                        disabled={!isOwner}
                         onClick={() =>
-                          isOwner &&
                           onUpdateGoal(goal.id, {
                             completed: !goal.completed,
                             progressPercent: !goal.completed ? 100 : goal.progressPercent,
                           })
                         }
                         aria-label={`Toggle goal ${goal.title}`}
-                        className={`mt-0.5 w-6 h-6 rounded-full flex items-center justify-center shrink-0 ${
-                          isOwner ? 'cursor-pointer' : 'cursor-default'
-                        } ${
+                        className={`mt-0.5 w-6 h-6 rounded-full flex items-center justify-center shrink-0 cursor-pointer ${
                           goal.completed
                             ? 'bg-[#D8B878] text-[#0D1117]'
-                            : `border border-[#A1A1AA]/50 text-transparent ${isOwner ? 'hover:border-[#E0A44D]' : ''}`
+                            : 'border border-[#A1A1AA]/50 text-transparent hover:border-[#E0A44D]'
                         }`}
                       >
                         <Check className="w-3.5 h-3.5 stroke-[2.75]" />
@@ -976,38 +952,30 @@ export function ToolsView({
                       </div>
                     </div>
 
-                    {isOwner && (
-                      <button
-                        type="button"
-                        onClick={() => onDeleteGoal(goal.id)}
-                        aria-label="Delete goal"
-                        className="p-1.5 nx-text-muted hover:text-rose-400 cursor-pointer"
-                      >
-                        <Trash2 className="w-4 h-4" />
-                      </button>
-                    )}
+                    <button
+                      type="button"
+                      onClick={() => onDeleteGoal(goal.id)}
+                      aria-label="Delete goal"
+                      className="p-1.5 nx-text-muted hover:text-rose-400 cursor-pointer"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                    </button>
                   </div>
 
                   <div className="flex items-center gap-4 pt-1">
-                    {isOwner ? (
-                      <input
-                        type="range"
-                        min={0}
-                        max={100}
-                        step={5}
-                        value={goal.progressPercent}
-                        aria-label={`Progress for ${goal.title}`}
-                        onChange={(e) => {
-                          const val = Number(e.target.value);
-                          onUpdateGoal(goal.id, { progressPercent: val, completed: val === 100 });
-                        }}
-                        className="flex-1 accent-[#E0A44D] cursor-pointer"
-                      />
-                    ) : (
-                      <div className="flex-1 h-2 rounded-full bg-[#262D38] overflow-hidden">
-                        <div className="h-full rounded-full nx-progress-fill" style={{ width: `${goal.progressPercent}%` }} />
-                      </div>
-                    )}
+                    <input
+                      type="range"
+                      min={0}
+                      max={100}
+                      step={5}
+                      value={goal.progressPercent}
+                      aria-label={`Progress for ${goal.title}`}
+                      onChange={(e) => {
+                        const val = Number(e.target.value);
+                        onUpdateGoal(goal.id, { progressPercent: val, completed: val === 100 });
+                      }}
+                      className="flex-1 accent-[#E0A44D] cursor-pointer"
+                    />
                     <span className="text-sm font-mono tabular-nums font-semibold nx-text-primary w-12 text-right">
                       {goal.progressPercent}%
                     </span>

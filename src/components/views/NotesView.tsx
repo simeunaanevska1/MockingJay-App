@@ -9,7 +9,6 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
-import { useAuth } from '../../contexts/AuthContext';
 import { LEARNING_PATHS } from '../../data/curriculum';
 import { formatShortDate, generateId } from '../../utils/progress';
 import type { Module, NoteCategory, NoteItem, PathId } from '../../types/nexora';
@@ -34,7 +33,6 @@ interface NotesViewProps {
 }
 
 export function NotesView({ notes, pathModules, onSaveNote, onDeleteNote, onOpenLesson }: NotesViewProps) {
-  const { isOwner } = useAuth();
   const [query, setQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<'All' | NoteCategory>('All');
   const [activeNoteId, setActiveNoteId] = useState<string | null>(notes[0]?.id ?? null);
@@ -137,16 +135,14 @@ export function NotesView({ notes, pathModules, onSaveNote, onDeleteNote, onOpen
           </p>
         </div>
 
-        {isOwner && (
-          <button
-            type="button"
-            onClick={openNewEditor}
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl nx-btn-primary text-sm font-semibold transition-all whitespace-nowrap shrink-0 cursor-pointer self-start sm:self-auto"
-          >
-            <Plus className="w-4 h-4" aria-hidden="true" />
-            <span>New Note</span>
-          </button>
-        )}
+        <button
+          type="button"
+          onClick={openNewEditor}
+          className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl nx-btn-primary text-sm font-semibold transition-all whitespace-nowrap shrink-0 cursor-pointer self-start sm:self-auto"
+        >
+          <Plus className="w-4 h-4" aria-hidden="true" />
+          <span>New Note</span>
+        </button>
       </div>
 
       {/* Search + Category Filter */}
@@ -230,29 +226,27 @@ export function NotesView({ notes, pathModules, onSaveNote, onDeleteNote, onOpen
                   )}
                 </div>
 
-                {isOwner && (
-                  <div className="flex items-center gap-1.5 shrink-0">
-                    <button
-                      type="button"
-                      onClick={() => openEditEditor(activeNote)}
-                      aria-label="Edit note"
-                      className="p-2 rounded-lg nx-surface-elevated nx-text-secondary hover:nx-text-primary cursor-pointer"
-                    >
-                      <Pencil className="w-4 h-4" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        onDeleteNote(activeNote.id);
-                        setActiveNoteId(null);
-                      }}
-                      aria-label="Delete note"
-                      className="p-2 rounded-lg nx-surface-elevated nx-text-secondary hover:text-rose-400 cursor-pointer"
-                    >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
-                  </div>
-                )}
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => openEditEditor(activeNote)}
+                    aria-label="Edit note"
+                    className="p-2 rounded-lg nx-surface-elevated nx-text-secondary hover:nx-text-primary cursor-pointer"
+                  >
+                    <Pencil className="w-4 h-4" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onDeleteNote(activeNote.id);
+                      setActiveNoteId(null);
+                    }}
+                    aria-label="Delete note"
+                    className="p-2 rounded-lg nx-surface-elevated nx-text-secondary hover:text-rose-400 cursor-pointer"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
               </div>
 
               {/* Linked Path / Module / Lesson */}
